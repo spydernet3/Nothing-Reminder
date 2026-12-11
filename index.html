@@ -1913,7 +1913,7 @@
             </div>
           </div>
         </div>
-        <input id="photoUpload" type="file" accept="image/*" style="display:none;">
+        <input id="photoUpload" aria-label="Upload photo" type="file" accept="image/*" style="display:none;">
 
         <div class="hub-grid">
           <button type="button" class="hub-tile" data-view-go="settings"><span class="ri g-slate"><svg aria-hidden="true"><use href="#i-sliders"/></svg></span><b>Settings</b><small>Dark mode, language &amp; more</small></button>
@@ -2000,7 +2000,7 @@
           <button type="button" id="exportDataBtn">⬆️ Export</button>
           <button type="button" id="importDataBtn">⬇️ Import</button>
         </div>
-        <input type="file" id="importDataFile" accept=".json,application/json" style="display:none">
+        <input type="file" id="importDataFile" aria-label="Import data file" accept=".json,application/json" style="display:none">
         <div id="backupStatus"></div>
         <p class="sh-note">Export saves all your data and settings in one file. Import restores them from a backup file.</p>
       </div>
@@ -2164,8 +2164,8 @@
             <button type="button" id="insertTableBtn" class="secondary">▦ Insert Table</button>
             <div id="tblBuilder" hidden style="margin-top:10px;">
               <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-                <span>Rows <input type="number" id="tblRows" min="2" max="30" value="3" style="width:70px;"></span>
-                <span>Columns <input type="number" id="tblCols" min="1" max="10" value="3" style="width:70px;"></span>
+                <span>Rows <input type="number" id="tblRows" aria-label="Table rows" min="2" max="30" value="3" style="width:70px;"></span>
+                <span>Columns <input type="number" id="tblCols" aria-label="Table columns" min="1" max="10" value="3" style="width:70px;"></span>
               </div>
               <div id="tblGrid" style="margin-top:10px;overflow-x:auto;"></div>
               <small id="tblHint" style="display:block;opacity:.7;margin-top:6px;">First row is the heading. Fill the cells, then press Add table (or just press Save). Text and a file can be saved with it in the same note.</small>
@@ -2586,21 +2586,21 @@
           <label>Food type<select id="calCat" class="cal-in"></select></label>
           <div id="calFoodWrap" class="cal-field">
             <span>🔍 Search food (all types)</span>
-            <input id="calSearch" type="search" class="cal-in" maxlength="40" autocomplete="off" placeholder="e.g. dosa, mango, chai">
+            <input id="calSearch" aria-label="Search food" type="search" class="cal-in" maxlength="40" autocomplete="off" placeholder="e.g. dosa, mango, chai">
             <span>Select food</span>
-            <select id="calFood" class="cal-in"></select>
+            <select id="calFood" aria-label="Select food" class="cal-in"></select>
             <small id="calSearchNote" class="cal-note"></small>
           </div>
           <div id="calCustomWrap" class="cal-field" hidden>
             <span>Food name</span>
-            <input id="calCustomName" type="text" class="cal-in" maxlength="80" placeholder="Food name">
+            <input id="calCustomName" aria-label="Food name" type="text" class="cal-in" maxlength="80" placeholder="Food name">
             <span>Calories in 1 serving / piece (kcal)</span>
-            <input id="calCustomKcal" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="e.g. 250">
+            <input id="calCustomKcal" aria-label="Calories in one serving" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="e.g. 250">
           </div>
           <div id="calInfo" class="cal-info"></div>
           <div class="cal-field">
             <span id="calServLbl">How many?</span>
-            <input id="calServ" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="1">
+            <input id="calServ" aria-label="How many servings" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="1">
             <div id="calQChips" class="cal-chips"></div>
           </div>
           <div id="calResult" class="cal-result"></div>
@@ -2621,21 +2621,21 @@
           <label>Activity type<select id="calBCat" class="cal-in"></select></label>
           <div id="calBActWrap" class="cal-field">
             <span>🔍 Search activity (all types)</span>
-            <input id="calBSearch" type="search" class="cal-in" maxlength="40" autocomplete="off" placeholder="e.g. running, yoga, cycling">
+            <input id="calBSearch" aria-label="Search activity" type="search" class="cal-in" maxlength="40" autocomplete="off" placeholder="e.g. running, yoga, cycling">
             <span>Select activity</span>
-            <select id="calBAct" class="cal-in"></select>
+            <select id="calBAct" aria-label="Select activity" class="cal-in"></select>
             <small id="calBSearchNote" class="cal-note"></small>
           </div>
           <div id="calBCustomWrap" class="cal-field" hidden>
             <span>Activity name</span>
-            <input id="calBCustomName" type="text" class="cal-in" maxlength="80" placeholder="Activity name">
+            <input id="calBCustomName" aria-label="Activity name" type="text" class="cal-in" maxlength="80" placeholder="Activity name">
             <span>Calories burned (kcal)</span>
-            <input id="calBCustomKcal" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="e.g. 200">
+            <input id="calBCustomKcal" aria-label="Calories burned" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="e.g. 200">
           </div>
           <div id="calBInfo" class="cal-info"></div>
           <div id="calBDurWrap" class="cal-field">
             <span>Duration (minutes)</span>
-            <input id="calBMins" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="30">
+            <input id="calBMins" aria-label="Duration in minutes" type="number" class="cal-in" min="0" step="any" inputmode="decimal" placeholder="30">
             <div id="calBChips" class="cal-chips"></div>
           </div>
           <div id="calBResult" class="cal-result"></div>
@@ -2980,7 +2980,7 @@ render();
           <div id="normalCalculator" class="calculator-mode">
             <input
                 type="text"
-                id="normalDisplay"
+                id="normalDisplay" aria-label="Calculator display"
                 value="0"
                 readonly
                 style="text-align: right; font-size: 20px; margin-bottom: 8px;">
@@ -3054,17 +3054,17 @@ render();
             <h3>🧮 BMI Calculator</h3>
 
             <div class="bmi-input-group">
-              <label>Age:</label>
+              <label for="bmiAge">Age:</label>
               <input type="number" id="bmiAge" min="1" placeholder="Enter age">
             </div>
 
             <div class="bmi-input-group">
-              <label>Height (cm):</label>
+              <label for="bmiHeight">Height (cm):</label>
               <input type="number" id="bmiHeight" min="50" placeholder="Enter height in cm">
             </div>
 
             <div class="bmi-input-group">
-              <label>Weight (kg):</label>
+              <label for="bmiWeight">Weight (kg):</label>
               <input type="number" id="bmiWeight" min="1" placeholder="Enter weight in kg">
             </div>
 
@@ -3113,7 +3113,7 @@ render();
       <div class="add-area" data-util="sun">
         <button id="sunBtn">🌅 SUNRISE & SUNSET<span class="arrow">▼</span></button>
         <div id="sunBox" class="hidden">
-          <label>Select Location</label>
+          <label for="sunCity">Select Location</label>
           <select id="sunCity">
             <option value="kanyakumari">Kanyakumari</option>
             <option value="chennai">Chennai</option>
@@ -3128,8 +3128,8 @@ render();
             <option value="custom">Custom (Lat/Lng)</option>
           </select>
           <div id="customInputs" style="display:none; margin-top:5px;">
-            <input type="number" id="latInput" placeholder="Latitude (e.g. 8.0883)">
-            <input type="number" id="lngInput" placeholder="Longitude (e.g. 77.5385)">
+            <input type="number" id="latInput" aria-label="Latitude" placeholder="Latitude (e.g. 8.0883)">
+            <input type="number" id="lngInput" aria-label="Longitude" placeholder="Longitude (e.g. 77.5385)">
           </div>
           <div id="sunResult" style="margin-top:10px; font-weight:600;"></div>
         </div>
@@ -3143,10 +3143,10 @@ render();
 
         <div id="goldRateForm" class="form">
 
-          <label>SELECT PLACE</label>
+          <label for="goldPlace1">SELECT PLACE</label>
           <select id="goldPlace1"></select>
 
-          <label style="margin-top:12px;">SELECT PLACE</label>
+          <label for="goldPlace2" style="margin-top:12px;">SELECT PLACE</label>
           <select id="goldPlace2"></select>
 
           <div id="goldStatus" style="margin-top:10px;font-weight:600;"></div>
@@ -3165,7 +3165,7 @@ render();
 
         <div id="weatherForm" class="form">
 
-          <label>SELECT PLACE</label>
+          <label for="weatherCity">SELECT PLACE</label>
           <select id="weatherCity"></select>
 
           <div id="weatherStatus" style="margin-top:10px;font-weight:600;"></div>
@@ -3180,16 +3180,16 @@ render();
           🔳 QR GENERATOR <span class="arrow">▼</span>
         </button>
         <div id="qrForm" class="form">
-          <label>ENTER CONTENT</label>
+          <label for="qrInput">ENTER CONTENT</label>
           <textarea id="qrInput" rows="3" placeholder="Type text or URL"></textarea>
           <div style="display:flex; gap:20px; align-items:center; margin-top:10px;">
             <div style="display:flex; flex-direction:column;">
-              <label>QR COLOR</label>
+              <label for="qrColor">QR COLOR</label>
               <input type="color" id="qrColor" value="#000000"
             style="width:60px;height:35px;margin-top:10px;margin-bottom:10px;">
             </div>
             <div style="display:flex; flex-direction:column;">
-              <label>BG COLOR</label>
+              <label for="qrBgColor">BG COLOR</label>
               <input type="color" id="qrBgColor" value="#ffffff"
             style="width:60px;height:35px;margin-top:10px;margin-bottom:10px;">
             </div>
@@ -3203,14 +3203,14 @@ render();
           💱 CURRENCY CONVERTER <span class="arrow">▼</span>
         </button>
         <div id="currencyForm" class="form">
-          <label>AMOUNT</label>
+          <label for="fxAmount">AMOUNT</label>
           <input type="number" id="fxAmount" value="1" min="0" step="any" inputmode="decimal">
-          <label style="margin-top:10px;">FROM</label>
+          <label for="fxFrom" style="margin-top:10px;">FROM</label>
           <select id="fxFrom"></select>
           <div style="text-align:center;margin:8px 0;">
             <button type="button" id="fxSwap" class="secondary" style="width:100%;">⇅ Swap</button>
           </div>
-          <label>TO</label>
+          <label for="fxTo">TO</label>
           <select id="fxTo"></select>
           <div id="fxResult" style="margin-top:12px;font-weight:700;font-size:18px;"></div>
           <div id="fxStatus" style="margin-top:6px;font-size:12px;opacity:.8;"></div>
@@ -3222,12 +3222,12 @@ render();
           🛒 PRICE TRACKER <span class="arrow">▼</span>
         </button>
         <div id="priceTrackerForm" class="form">
-          <label>PRODUCT LINK</label>
-          <label>⚠ Track Amazon Product=  Either Product Page 🌐 Link Or Share Link</label>
-          <label>⚠ Track Flipkart Product=  Either Product Page 🌐 Link Or Share Link</label>
+          <label for="trackUrl">PRODUCT LINK</label>
+          <p style="font-size:13px;margin:0;">⚠ Track Amazon Product=  Either Product Page 🌐 Link Or Share Link</p>
+          <p style="font-size:13px;margin:0;">⚠ Track Flipkart Product=  Either Product Page 🌐 Link Or Share Link</p>
           <input id="trackUrl" type="text" placeholder="Paste Amazon Or Flipkart Link">
 
-          <label>PRODUCT TITLE</label>
+          <label for="trackTitle">PRODUCT TITLE</label>
           <input id="trackTitle" type="text" placeholder="Enter a name">
 
           <button id="saveTrackItem" class="primary" style="width:100%;margin-top:10px;">
@@ -3267,7 +3267,7 @@ render();
             </div>
             <!-- Region selection -->
             <div>
-              <label style="font-weight:600;">Region:</label>
+              <label for="trendsRegion" style="font-weight:600;">Region:</label>
               <select id="trendsRegion" style="padding:6px;border-radius:6px;width:100%;margin-top:5px;">
                         <option value="p3" selected>🇮🇳 India</option>
                         <option value="p1">🇺🇸 United States</option>
@@ -3277,7 +3277,7 @@ render();
                     </select>
             </div>
             <!-- Frame size selection -->
-            <label style="font-weight:600;">Frame Size:</label>
+            <label for="trendsSize" style="font-weight:600;">Frame Size:</label>
             <select id="trendsSize" style="padding:6px;border-radius:6px;width:100%;margin-top:5px;">
                         <option value="300">Small</option>
                         <option value="350" selected>Medium</option>
@@ -4352,9 +4352,9 @@ render();
             expForm.style.display = 'none';
             expForm.style.marginTop = '8px';
             expForm.innerHTML = `
-              <input type="text" placeholder="Expense title" class="exp-title" 
+              <input type="text" id="expenseTitle" name="expenseTitle" placeholder="Expense title" class="exp-title" 
                 style="background:#ddd;color:#black;border:1px solid #444;border-radius:6px;padding:4px 6px;width:100%;margin-bottom:4px;">
-              <input type="number" placeholder="Amount (₹)" class="exp-amount" 
+              <input type="number" id="expenseAmount" name="expenseAmount" placeholder="Amount (₹)" class="exp-amount" 
                 style="background:#ddd;color:#black;border:1px solid #444;border-radius:6px;padding:4px 6px;width:100%;margin-bottom:4px;">
               <button class="add-exp-confirm" style="background:#4caf50;color:#fff;border:none;border-radius:6px;padding:4px 8px;width:100%;">Add Expense</button>
             `;
@@ -9226,7 +9226,7 @@ render();
                   <td style="text-align:center; padding:6px;">${s.to === Infinity ? "∞" : s.to}</td>
                   <td style="text-align:center; padding:6px;">
                     <input type="number" 
-                           id="slab_${i}" 
+                           id="slab_${i}" aria-label="Slab cost" 
                            value="${s.cost}" 
                            >
                   </td>
@@ -10526,8 +10526,31 @@ render();
     window.fcmToken = null;
 
     let running = false;
+    let fcmCooldownUntil = 0;   // stop hammering a browser whose push service is blocked
+    let fcmPushBlocked = false;
+
+    function isPushServiceError(err) {
+      const msg = String((err && err.message) || err || '');
+      return !!err && (err.name === 'AbortError' || /push service/i.test(msg));
+    }
+
+    // A stale push subscription sometimes makes getToken fail. Drop it and retry once.
+    async function getTokenWithReset(getToken, messaging, registration) {
+      try {
+        return await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
+      } catch (err) {
+        if (!isPushServiceError(err)) throw err;
+        try {
+          const sub = await registration.pushManager.getSubscription();
+          if (sub) await sub.unsubscribe();
+        } catch (e) {}
+        return await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
+      }
+    }
+
     async function initFCM() {
       if (running) return;
+      if (Date.now() < fcmCooldownUntil) return;
       running = true;
       try {
         if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
@@ -10544,8 +10567,8 @@ render();
         await navigator.serviceWorker.ready;
 
         const { getToken, messaging } = await loadFcmModules();
-        const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
-        if (!token) { console.error('NO FCM TOKEN RECEIVED'); return; }
+        const token = await getTokenWithReset(getToken, messaging, registration);
+        if (!token) { console.warn('FCM: no token received'); return; }
         window.fcmToken = token;
 
         // Only talk to the server when the token is new or the daily refresh is due.
@@ -10562,7 +10585,22 @@ render();
         try { localStorage.setItem('fcmTokenSaved', JSON.stringify({ token, at: Date.now() })); } catch (e) {}
         console.log('FCM TOKEN SAVED');
       } catch (e) {
-        console.error('FCM ERROR:', e);
+        if (isPushServiceError(e)) {
+          // The browser's push service is unreachable (common in Brave, de-Googled
+          // Android, or behind a VPN/ad-blocker). Local reminders still work.
+          fcmPushBlocked = true;
+          window.fcmPushBlocked = true;
+          fcmCooldownUntil = Date.now() + 30 * 60 * 1000; // retry at most every 30 min
+          console.warn('FCM: browser push service unavailable — remote push is off, local reminders still work. (' + ((e && e.message) || e) + ')');
+          const note = document.getElementById('browserPermissionText');
+          if (note) {
+            note.innerHTML = 'Status: <b style="color: var(--accent);">Granted (ON)</b>' +
+              '<br><span style="font-size: 13px; opacity: .8;">Local reminders work. Remote push is ' +
+              'unavailable in this browser (Brave Shields or push service blocked).</span>';
+          }
+        } else {
+          console.error('FCM ERROR:', e);
+        }
       } finally {
         running = false;
       }

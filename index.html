@@ -1775,6 +1775,11 @@
     .note-rich { min-width: 0; max-width: 100%; }
     .tbl-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px 0; }
     .tbl-scroll table { width: 100%; }
+    /* Notes: the table editor (Insert Table / Edit) stays inside the card; a wide grid scrolls inside its own box */
+    #tblBuilder { flex: 1 1 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+    #tblGrid { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #tblGrid input { width: 110px; min-width: 90px; max-width: none; box-sizing: border-box; }
+    #tblHint { overflow-wrap: anywhere; }
     .note-para { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0; font-size: 14px; line-height: 1.45; }
     .list li > .item-left { min-width: 0; flex: 1 1 auto; max-width: 100%; overflow-wrap: anywhere; }
     .list li > div:not(.item-left) { flex: none; }

@@ -189,6 +189,7 @@
       display: flex;
       gap: 8px;
       margin-top: 6px;
+      flex-wrap: wrap;
       transition: left 0s;
     }
 
@@ -215,6 +216,7 @@
       cursor: pointer;
       margin-left: 8px;
       font-size: 16px;
+      color: inherit; /* buttons don't inherit text colour by default — keeps SVG icons visible in dark mode */
     }
 
     .add-area {
@@ -1059,6 +1061,12 @@
 
     button, input, select, textarea { font-family: inherit; }
 
+    /* Keep every form control inside its card — textareas used to be draggable sideways
+       and inputs/selects could push past the card on narrow phones. */
+    input, select, textarea { max-width: 100%; min-width: 0; }
+    textarea { resize: vertical; }
+    .form, .form label, .add-area { min-width: 0; }
+
     /* Price Tracker links follow the text colour of the current theme (light or dark) */
     #priceTrackList a, #priceTrackList a:visited, #priceTrackList a:hover { color: inherit; text-decoration: none; font-weight: 600; }
     #trackOutput a, #trackOutput a:visited { color: inherit; text-decoration: underline; }
@@ -1767,11 +1775,117 @@
     .note-rich { min-width: 0; max-width: 100%; }
     .tbl-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px 0; }
     .tbl-scroll table { width: 100%; }
-    .note-para { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; font-size: 14px; }
-    .list li > .item-left { min-width: 0; flex: 1 1 auto; max-width: 100%; }
+    .note-para { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0; font-size: 14px; line-height: 1.45; }
+    .list li > .item-left { min-width: 0; flex: 1 1 auto; max-width: 100%; overflow-wrap: anywhere; }
     .list li > div:not(.item-left) { flex: none; }
     #noteList, #homeNotesContainer { overflow-x: hidden; }
     #noteFileKeep { display: none; font-size: 12.5px; opacity: .8; margin: 2px 0 6px; }
+
+    /* ---------- Notes: bullet lists ----------
+       `.list` removes list markers, and `.list li` makes every <li> a flex row
+       (which also kills the marker). Both are undone here so nested bullets
+       always show a disc / circle / square marker. */
+    .note-bullets {
+      list-style: disc;
+      margin: 2px 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .note-bullets li {
+      display: list-item;
+      list-style: inherit;
+      margin: 1px 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent !important;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .note-bullets .note-bullets {
+      list-style: circle;
+      margin: 1px 0 1px 2px;
+      padding-left: 18px;
+    }
+    .note-bullets .note-bullets .note-bullets {
+      list-style: square;
+    }
+
+    /* ---------- Notes: toolbar (table / mind map / bullet points) ---------- */
+    .note-tools, .mm-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+    .note-tools .secondary, .mm-tools .secondary { margin: 0; }
+    #noteMindmapToggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ---------- App toast (share feedback) ---------- */
+    .nr-toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h, 62px) + 18px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 14px);
+      max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 10px;
+      background: rgba(30, 30, 30, .94); color: #fff; font-size: 13.5px; line-height: 1.4;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+      z-index: 4000; text-align: center;
+    }
+    .nr-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .nr-toast.error { background: #b3261e; }
+
+    /* ---------- Share note as image: customization dialog ---------- */
+    .nr-dialog-backdrop {
+      position: fixed; inset: 0; z-index: 5000;
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; background: rgba(0, 0, 0, .55);
+    }
+    .nr-dialog-backdrop.open { display: flex; }
+    body.nr-dialog-open { overflow: hidden; }
+    .nr-dialog {
+      width: min(560px, 100%); max-height: min(92vh, 820px); overflow: auto;
+      background: var(--card-bg, #ffffff); color: inherit;
+      border-radius: 16px; padding: 16px 16px 14px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+    }
+    .dark .nr-dialog { background: #262626; border: 1px solid #3a3a3a; }
+    .nr-dialog h3 { margin: 0 0 10px; font-size: 17px; }
+    .nr-dialog-sub { margin: 0 0 10px; font-size: 12.5px; opacity: .75; }
+    .nr-preview-wrap {
+      display: flex; justify-content: center; max-height: 44vh; overflow: auto;
+      padding: 8px; border: 1px solid var(--line, #dddddd); border-radius: 12px;
+      background: repeating-conic-gradient(#f3f3f3 0% 25%, #ffffff 0% 50%) 50% / 18px 18px;
+    }
+    .nr-preview-wrap canvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0, 0, 0, .18); }
+    .nr-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; }
+    .nr-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12.5px; font-weight: 600; }
+    .nr-field .nr-field-row { display: flex; align-items: center; gap: 8px; }
+    .nr-field select, .nr-field input[type="color"] { width: 100%; }
+    .nr-field input[type="color"] { height: 34px; padding: 2px 3px; border-radius: 8px; border: 1px solid var(--line, #cccccc); background: transparent; }
+    .nr-field input[type="range"] { width: 100%; }
+    .nr-size-val { font-weight: 400; opacity: .8; min-width: 42px; text-align: right; font-size: 12px; }
+    .nr-seg { display: inline-flex; width: 100%; border: 1px solid var(--line, #cccccc); border-radius: 9px; overflow: hidden; }
+    .nr-seg button { flex: 1; border: 0; background: transparent; color: inherit; padding: 7px 8px; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .nr-seg button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+    .nr-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nr-swatches button { width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(0, 0, 0, .18); }
+    .nr-swatches button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .nr-field-wide { grid-column: 1 / -1; }
+    .nr-swatches.nr-designs button { width: auto; height: auto; padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); border: 2px solid transparent; }
+    .nr-dialog-note { margin: 10px 0 0; font-size: 11.5px; opacity: .72; }
+    .nr-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .nr-dialog-actions button { padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    @media (max-width: 460px) {
+      .nr-opt-grid { grid-template-columns: 1fr; }
+      .nr-dialog { padding: 14px 12px 12px; border-radius: 14px; }
+    }
+
+    /* ---------- Notes: mind map editor + saved map ---------- */
+    .mm-empty { opacity: .7; font-size: 13px; }
+
+    .mm-canvas { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px 2px; }
+    .mm-tree { display: inline-flex; align-items: center; }
+    .mm-node { display: flex; align-items: center; }
+    .mm-children { display: flex; flex-direction: column; gap: 6px; margin-left: 12px; padding-left: 12px; border-left: 2px solid var(--accent); }
+    .mm-box { display: inline-block; max-width: 190px; padding: 6px 10px; border-radius: 10px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--card-bg, #f2f2f2); border: 1px solid rgba(128, 128, 128, .35); color: inherit; }
+    .mm-box.mm-root { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
+    /* the mind map form is taller than a plain note, so let it scroll instead of clipping */
+    #noteFormContainer.mm-mode.visible { max-height: 900px; max-height: min(88vh, 900px); overflow-y: auto; }
 
     /* ---------- Animation setting (Settings > Animations): auto = follow device, on, off ---------- */
     html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after,
@@ -1895,7 +2009,7 @@
       <div data-view="hub">
         <div class="hub-grid">
           <button type="button" class="hub-tile" data-go="reminders"><span class="ri g-orange"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>Reminders</b><small>Dates &amp; alerts</small></button>
-          <button type="button" class="hub-tile" data-go="notes"><span class="ri g-amber"><svg aria-hidden="true"><use href="#i-notes"/></svg></span><b>Notes</b><small>Text, tables, files</small></button>
+          <button type="button" class="hub-tile" data-go="notes"><span class="ri g-amber"><svg aria-hidden="true"><use href="#i-notes"/></svg></span><b>Notes</b><small>Text, bullets, maps</small></button>
           <button type="button" class="hub-tile" data-go="budget"><span class="ri g-green"><svg aria-hidden="true"><use href="#i-wallet"/></svg></span><b>Budget Tracker</b><small>Spending limits</small></button>
           <button type="button" class="hub-tile" data-go="Check"><span class="ri g-blue"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>Check List</b><small>Tick things off</small></button>
           <button type="button" class="hub-tile" data-go="priority"><span class="ri g-red"><svg aria-hidden="true"><use href="#i-target"/></svg></span><b>Priority Queue</b><small>What's next</small></button>
@@ -2177,15 +2291,18 @@
                 accept="image/*,.pdf,.doc,.docx,.mp3,.mp4">
             </label>
           <small id="noteFileKeep"></small>
+          <div id="noteTextWrap">
           <label>
               Note<textarea
                 id="noteText"
                 rows="4"
-                placeholder="Write your note here. You can also add a table (▦ Insert Table) and attach a file, all in one note."
+                placeholder="Write your note here. Use • Bullet Points for a list, add a table (▦ Insert Table) or a 🗺️ Mind Map, and attach a file, all in one note."
               ></textarea>
             </label>
-          <div style="margin:6px 0 10px;">
+          <div class="note-tools">
             <button type="button" id="insertTableBtn" class="secondary">▦ Insert Table</button>
+            <button type="button" id="noteMindmapToggle" class="secondary" aria-pressed="false" title="Write this note as a mind map">🗺️ Mind Map</button>
+            <button type="button" id="insertBulletBtn" class="secondary">• Bullet Points</button>
             <div id="tblBuilder" hidden style="margin-top:10px;">
               <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
                 <span>Rows <input type="number" id="tblRows" aria-label="Table rows" min="2" max="30" value="3" style="width:70px;"></span>
@@ -2198,6 +2315,19 @@
                 <button type="button" id="tblClose" class="secondary">Close</button>
               </div>
             </div>
+          </div>
+          </div><!-- /noteTextWrap -->
+          <div id="noteMindmapWrap" hidden>
+            <label>Central idea<input id="mmRoot" type="text" maxlength="120" placeholder="What is this map about?"></label>
+            <label>Branches<textarea id="mmBranches" rows="5" placeholder="One branch per line. Use ＋ Sub-branch (or Tab) to nest a line under the branch above."></textarea></label>
+            <div class="mm-tools">
+              <button type="button" id="mmAddBranchBtn" class="secondary">＋ Branch</button>
+              <button type="button" id="mmAddSubBranchBtn" class="secondary">↳ ＋ Sub-branch</button>
+              <button type="button" id="mmIndentBtn" class="secondary">→ Indent</button>
+              <button type="button" id="mmOutdentBtn" class="secondary">← Outdent</button>
+            </div>
+            <small style="display:block;opacity:.7;margin:2px 0 8px;">Enter adds the next branch. ＋ Sub-branch nests a new line one level deeper; Tab / Shift+Tab also indent and outdent the current line.</small>
+            <div id="mmPreview" style="margin:4px 0 8px;"></div>
           </div>
           <div class="form-actions">
             <button id="saveNoteBtn" class="primary">Save</button>
@@ -2365,12 +2495,11 @@
       <div class="terms-section">
         <h3>📂 Data We Collect</h3>
         <ul>
-          <li>Your reminders, notes, budgets, checklists, priorities and settings stay in <b>this browser</b> (IndexedDB, with a localStorage fallback). They are not stored on our server.</li>
+          <li>Your reminders, notes, budgets, checklists, priorities and settings stay in <b>this browser</b> (IndexedDB, with a localStorage fallback). Nothing Reminder Dont have any servers to store your data.</li>
           <li>Storage depends on your browser's IndexedDB quota, which varies by device and browser. The Storage screen now shows the <b>real quota your browser reports</b> — there is no fixed 500MB cap.</li>
           <li>Backup / export files are created only on your device. The app never uploads or shares them.</li>
-          <li>For push alerts, Firebase Cloud Messaging creates a device token that is sent to the app's push service so notifications can reach you. <b>Reminder and note content is never uploaded.</b></li>
           <li>Optional resources (web fonts, QR library, weather, gold rates and exchange rates) are contacted only when you use those features; those providers may see standard request data such as your IP address.</li>
-          <li>No account, email, contacts, location history or payment details are required. Any profile name or photo you add stays on your device.</li>
+          <li>No account, email, contacts, location history or payment permissions are required. Any profile name or photo you add stays on your device.</li>
           <li>Clearing browser site data permanently deletes your local data — export a backup first.</li>
         </ul>
       </div>
@@ -2378,14 +2507,11 @@
         <h3>🌐 App Security</h3>
         <ul>
           <li>Code is reviewed with AI assistance — check the overall rating in the GitHub README.</li>
-          <li>The app asks for only one permission: <b>Notifications</b>. Denying it never blocks the rest of the app.</li>
+          <li>The app asks for only one permission: <b>Notifications</b>. Denying it never blocks the rest of the app features.</li>
           <li>No login or password is involved, so there is no online account for someone to break into.</li>
-          <li>Saved text is shown as plain text, not runnable HTML or script, so pasted content cannot execute code.</li>
-          <li>A notification tap only opens this app's own pages; outside URLs sent in a push message are ignored.</li>
           <li>All network requests use HTTPS, and the installable PWA uses a valid manifest with real PNG icons.</li>
           <li>Offline mode uses a service worker that caches the app shell on your device; you can clear it any time from browser settings.</li>
           <li>For extra protection, use your device lock / browser app lock. The app does not store a separate PIN.</li>
-          <li>Take a backup regularly — browser cleanup tools can erase local storage.</li>
         </ul>
       </div>
       <div class="terms-section">
@@ -2403,8 +2529,8 @@
       <hr>
       <h3>Version Info!</h3>
       <div class="terms-section">
-        <p>Version 13.9.0</p>
-        <p>Last Updated: 15-Nov-2026</p>
+        <p>Version 13.9.1</p>
+        <p>Last Updated: 12-Dec-2026</p>
         <p>Project Mode: Open source</p>
         <p>App Size : 7.0KB </p>
       </div>
@@ -2416,7 +2542,7 @@
       <ul>
         <li>Use Add Install App to use it as a PWA (faster, device app lock support).</li>
         <li>Tap <b>Install</b> in the app or in the browser menu.</li>
-        <li>Open Play Store opens after you tap Install App will be automatically installed </li>
+        <li>If not installing app just Open Play Store after you tap Install App will be automatically installed </li>
         <li> On iPhone use Share → Add to Home Screen.</li>
       </ul>
 
@@ -2431,7 +2557,8 @@
       <h3>Notes</h3>
       <hr>
       <ul>
-        <li>Notes page → ＋ Add New Note → write text, optionally attach a file or tick table format → Save.</li>
+        <li>Notes page → ＋ Add New Note → write text, use • Bullet Points for lists, insert a table, press 🗺️ Mind Map, optionally attach a file → Save.</li>
+        <li>Bullet lists: select lines and press • Bullet Points (Enter continues the list, Tab indents). Mind map: add a central idea and one branch per line, then use ↳ ＋ Sub-branch (or Tab) to nest a branch. Share any note as a 3:4 image with a real left/right mind map, a live preview and your own alignment, font, text size, background and text colour — the app-logo footer always stays fixed.</li>
         <li>Saved date and time are added automatically and shown with each note, also on Home screen.</li>
         <li>Notes notification will be shown</li>
       </ul>
@@ -4052,24 +4179,27 @@ render();
           return m ? m[1] : '';
         }
 
-        // Note body = text and tables together, in the order they were written. Each table scrolls inside its own box.
+        // Note body = text, bullet lists and tables together, in the order they were written. Each table scrolls inside its own box.
         function renderNoteRichText(rawText, maxText) {
           const wrap = document.createElement('div');
           wrap.className = 'note-rich';
           const lines = String(rawText || '').replace(/^Created: [^\n]*\n*/, '').split('\n');
-          let buf = [], inTable = false;
+          const kindOf = l => l.includes('|') ? 'table' : (noteBulletMatch(l) ? 'bullet' : 'text');
+          let buf = [], kind = 'text';
           const flush = () => {
             if (!buf.length) return;
-            const chunk = buf.join('\n');
-            if (inTable) {
+            if (kind === 'table') {
               const sc = document.createElement('div');
               sc.className = 'tbl-scroll';
-              sc.appendChild(renderSafeTableFromText(chunk));
+              sc.appendChild(renderSafeTableFromText(buf.join('\n')));
               wrap.appendChild(sc);
-            } else if (chunk.trim()) {
+            } else if (kind === 'bullet') {
+              const list = buildNoteBulletList(buf, maxText);
+              if (list) wrap.appendChild(list);
+            } else if (buf.join('\n').trim()) {
               const p = document.createElement('div');
               p.className = 'note-para';
-              let t = chunk.trim();
+              let t = buf.join('\n').trim();
               if (maxText && t.length > maxText) t = t.substring(0, maxText) + '...';
               p.textContent = t;
               wrap.appendChild(p);
@@ -4077,13 +4207,174 @@ render();
             buf = [];
           };
           lines.forEach(l => {
-            const isT = l.includes('|');
-            if (buf.length && isT !== inTable) flush();
-            inTable = isT;
+            const k = kindOf(l);
+            if (buf.length && k !== kind) flush();
+            kind = k;
             buf.push(l);
           });
           flush();
           return wrap;
+        }
+
+        // "- item", "* item" and "• item" lines become a real list. Two spaces of
+        // indentation per level create sub-bullets (used by the Bullet button too).
+        function noteBulletMatch(line) {
+          return String(line || '').match(/^([ \t]*)([-*•])\s+(.*)$/);
+        }
+
+        function noteHasBullets(text) {
+          return String(text || '').split('\n').some(l => noteBulletMatch(l));
+        }
+
+        function buildNoteBulletList(lines, maxText) {
+          const root = document.createElement('ul');
+          root.className = 'note-bullets';
+          const stack = [root];
+          const lastLi = [null];
+          let used = 0, clipped = false;
+          lines.forEach(line => {
+            const m = noteBulletMatch(line);
+            if (!m) return;
+            let text = m[3].trim();
+            if (!text) return;
+            if (maxText) {
+              if (clipped) return;
+              if (used + text.length > maxText) {
+                const room = Math.max(0, maxText - used);
+                text = text.substring(0, room) + '...';
+                clipped = true;
+              }
+              used += text.length;
+            }
+            const level = Math.min(6, Math.floor(m[1].replace(/\t/g, '  ').length / 2));
+            while (level > stack.length - 1) {
+              const parentLi = lastLi[stack.length - 1];
+              if (!parentLi) break;
+              const sub = document.createElement('ul');
+              sub.className = 'note-bullets';
+              parentLi.appendChild(sub);
+              stack.push(sub); lastLi.push(null);
+            }
+            while (level < stack.length - 1) { stack.pop(); lastLi.pop(); }
+            const li = document.createElement('li');
+            li.textContent = text;
+            stack[stack.length - 1].appendChild(li);
+            lastLi[stack.length - 1] = li;
+          });
+          return root.childNodes.length ? root : null;
+        }
+
+        // Mind map: central idea on the left, branches (and sub-branches) in a tree.
+        // Stored as { root: "...", branches: [{ text, level }] } on the note.
+        function renderMindMap(mm, maxText, maxBranches) {
+          const canvas = document.createElement('div');
+          canvas.className = 'mm-canvas';
+          const rootText = String((mm && mm.root) || '').trim();
+          if (!rootText) return canvas;
+
+          const tree = document.createElement('div');
+          tree.className = 'mm-tree';
+          const rootBox = document.createElement('span');
+          rootBox.className = 'mm-box mm-root';
+          rootBox.textContent = clipText(rootText, maxText);
+          rootBox.title = rootText;
+          tree.appendChild(rootBox);
+
+          const branches = Array.isArray(mm && mm.branches) ? mm.branches : [];
+          const top = document.createElement('div');
+          top.className = 'mm-children';
+          tree.appendChild(top);
+
+          const containers = [top];
+          const nodes = [null];
+          let shown = 0;
+          branches.forEach(b => {
+            const text = String((b && b.text) || '').trim();
+            if (!text) return;
+            if (maxBranches && shown >= maxBranches) return;
+            shown++;
+            let level = Number(b && b.level) || 0;
+            if (level < 0) level = 0;
+            if (level > containers.length) level = containers.length;
+            while (containers.length > level + 1) { containers.pop(); nodes.pop(); }
+            // a branch cannot be a child of a branch that does not exist (e.g. the first line is indented)
+            while (level > 0 && !nodes[level - 1]) level--;
+            if (level === containers.length) {
+              const parentNode = nodes[nodes.length - 1];
+              if (!parentNode) return;
+              const sub = document.createElement('div');
+              sub.className = 'mm-children';
+              parentNode.appendChild(sub);
+              containers.push(sub);
+              nodes.push(null);
+            }
+            const node = document.createElement('div');
+            node.className = 'mm-node';
+            const box = document.createElement('span');
+            box.className = 'mm-box';
+            box.textContent = clipText(text, maxText);
+            box.title = text;
+            node.appendChild(box);
+            containers[level].appendChild(node);
+            nodes[level] = node;
+          });
+          canvas.appendChild(tree);
+          return canvas;
+        }
+
+        function clipText(text, maxText) {
+          const t = String(text || '');
+          return (maxText && t.length > maxText) ? t.substring(0, maxText) + '...' : t;
+        }
+
+        function parseMindMapBranches(value) {
+          const out = [];
+          String(value || '').split('\n').forEach(line => {
+            if (!line.trim()) return;
+            const m = line.match(/^([ \t]*)(?:[-*•]\s+)?(.*)$/);
+            const indent = m[1].replace(/\t/g, '  ').length;
+            const text = m[2].trim();
+            if (!text) return;
+            out.push({ text, level: Math.min(6, Math.floor(indent / 2)) });
+          });
+          return out;
+        }
+
+        function formatMindMapBranches(mm) {
+          const branches = Array.isArray(mm && mm.branches) ? mm.branches : [];
+          return branches.map(b => '  '.repeat(Math.max(0, Math.min(6, Number(b.level) || 0))) + String(b.text || '')).join('\n');
+        }
+
+        function setNoteMindmapMode(on) {
+          on = !!on;
+          const btn = byId('noteMindmapToggle');
+          if (btn) {
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.classList.toggle('active', on);
+          }
+          const textWrap = byId('noteTextWrap');
+          const mapWrap = byId('noteMindmapWrap');
+          if (textWrap) textWrap.hidden = on;
+          if (mapWrap) mapWrap.hidden = !on;
+          const form = byId('noteFormContainer');
+          if (form) form.classList.toggle('mm-mode', on);
+          if (on) updateMindMapPreview();
+        }
+
+        function updateMindMapPreview() {
+          const box = byId('mmPreview');
+          if (!box) return;
+          box.innerHTML = '';
+          const root = (byId('mmRoot') && byId('mmRoot').value || '').trim();
+          const branches = parseMindMapBranches(byId('mmBranches') && byId('mmBranches').value);
+          if (!root && !branches.length) {
+            const empty = document.createElement('small');
+            empty.className = 'mm-empty';
+            empty.textContent = 'Preview appears here.';
+            box.appendChild(empty);
+            return;
+          }
+          box.appendChild(renderMindMap({ root: root || 'Central idea', branches }, 42, 12));
         }
 
         // 🔐 SAFE table renderer (XSS-proof). Empty cells in the middle are kept.
@@ -4121,6 +4412,891 @@ render();
           return table;
         }
 
+        // ---------- Share a note as an image ----------
+        // 3:4 feed card (1080 x 1440 px). The canvas only grows taller when a
+        // long note or a mind map needs more room.
+        const NOTE_IMG_W = 720;
+        const NOTE_IMG_SCALE = 1.5;
+        const NOTE_IMG_PAD = 42;
+        const NOTE_IMG_FONTS = {
+          system: '"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif',
+          serif: 'Georgia, "Times New Roman", "Noto Serif", serif',
+          rounded: '"Trebuchet MS", "Segoe UI", Verdana, sans-serif',
+          mono: '"Cascadia Mono", Consolas, "Courier New", monospace'
+        };
+        const NOTE_IMG_SWATCHES = ['#ffffff', '#f6efe3', '#e8f5e9', '#e3f2fd', '#fce4ec', '#1a1a1a', '#14532d', '#312e81'];
+        const NOTE_IMG_DEFAULTS = { align: 'left', font: 'system', size: 1, bg: '#ffffff', ink: '#242424', inkAuto: true, design: 'green', shape: 'round', line: 'curve' };
+        // Export designs: the colour scheme of the mind map boxes, lines, tables and bullets.
+        const NOTE_DESIGNS = {
+          green:   { name: 'Green',   colors: ['#4caf50'] },
+          ocean:   { name: 'Ocean',   colors: ['#1e88e5'] },
+          sunset:  { name: 'Sunset',  colors: ['#ef6c00'] },
+          berry:   { name: 'Berry',   colors: ['#d81b60'] },
+          violet:  { name: 'Violet',  colors: ['#7e57c2'] },
+          slate:   { name: 'Slate',   colors: ['#546e7a'] },
+          rainbow: { name: 'Rainbow', colors: ['#e53935', '#fb8c00', '#43a047', '#1e88e5', '#8e24aa', '#00acc1', '#d81b60'], multi: true }
+        };
+        const NOTE_SHAPES = { round: 'Rounded', pill: 'Pill', sharp: 'Sharp', outline: 'Outline' };
+        const NOTE_LINES = { curve: 'Curved', elbow: 'Elbow', straight: 'Straight' };
+        const NOTE_STYLE_KEY = 'nrNoteImageStyle';
+        let noteImgStyleCache = null;
+
+        function noteImgOpts(o) {
+          o = o || {};
+          const font = NOTE_IMG_FONTS[o.font] ? o.font : NOTE_IMG_DEFAULTS.font;
+          let size = Number(o.size);
+          if (!isFinite(size)) size = 1;
+          size = Math.max(0.8, Math.min(1.6, size));
+          return {
+            align: o.align === 'center' ? 'center' : 'left',
+            font,
+            fontKey: font,
+            size,
+            bg: /^#[0-9a-f]{6}$/i.test(String(o.bg || '')) ? String(o.bg) : NOTE_IMG_DEFAULTS.bg,
+            ink: /^#[0-9a-f]{6}$/i.test(String(o.ink || '')) ? String(o.ink) : NOTE_IMG_DEFAULTS.ink,
+            width: Math.min(1600, Math.max(600, Math.round(Number(o.width) || NOTE_IMG_W))),
+            inkAuto: o.inkAuto !== false,
+            design: NOTE_DESIGNS[o.design] ? o.design : NOTE_IMG_DEFAULTS.design,
+            shape: NOTE_SHAPES[o.shape] ? o.shape : NOTE_IMG_DEFAULTS.shape,
+            line: NOTE_LINES[o.line] ? o.line : NOTE_IMG_DEFAULTS.line
+          };
+        }
+
+        function getNoteImgStyle() {
+          if (noteImgStyleCache) return noteImgStyleCache;
+          let saved = {};
+          try { saved = JSON.parse(localStorage.getItem(NOTE_STYLE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+          noteImgStyleCache = noteImgOpts(saved);
+          return noteImgStyleCache;
+        }
+
+        function saveNoteImgStyle(patch) {
+          noteImgStyleCache = noteImgOpts(Object.assign({}, getNoteImgStyle(), patch));
+          try { localStorage.setItem(NOTE_STYLE_KEY, JSON.stringify(noteImgStyleCache)); } catch (e) {}
+          return noteImgStyleCache;
+        }
+
+        function noteHexRgb(hex) {
+          const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+          const n = m ? parseInt(m[1], 16) : 0;
+          return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+        }
+
+        function noteRgba(hex, alpha) {
+          const c = noteHexRgb(hex);
+          return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
+        }
+
+        function noteLum(hex) {
+          const c = noteHexRgb(hex);
+          const v = [c.r, c.g, c.b].map(n => { n /= 255; return n <= .03928 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4); });
+          return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+        }
+
+        // Black text on a light background, white text on a dark one.
+        function noteContrastInk(bg) {
+          return noteLum(bg) > .42 ? '#242424' : '#f5f5f5';
+        }
+
+        function noteMix(a, b, t) {
+          const x = noteHexRgb(a), y = noteHexRgb(b);
+          const h = (u, v) => Math.round(u + (v - u) * t).toString(16).padStart(2, '0');
+          return '#' + h(x.r, y.r) + h(x.g, y.g) + h(x.b, y.b);
+        }
+
+        // Colour set for one branch colour, tuned for a light or a dark background.
+        function noteTones(color, opts) {
+          const dark = noteLum(opts.bg) <= .42;
+          return {
+            fill1: noteMix(opts.bg, color, dark ? .30 : .16),
+            fill2: noteMix(opts.bg, color, dark ? .17 : .07),
+            border1: noteMix(opts.bg, color, .65),
+            border2: noteMix(opts.bg, color, .38),
+            text: dark ? noteMix(color, '#ffffff', .78) : noteMix(color, '#000000', .6),
+            line: noteRgba(color, .65),
+            dark
+          };
+        }
+
+        function noteDesignColors(opts) {
+          return (NOTE_DESIGNS[opts.design] || NOTE_DESIGNS.green).colors;
+        }
+
+        const NOTE_FOOTER_LOGO = 18;
+        const NOTE_FOOTER_TEXT = 'Nothing Reminder';
+
+        let noteLogoPromise = null;
+        function loadNoteLogo() {
+          if (noteLogoPromise) return noteLogoPromise;
+          noteLogoPromise = (async () => {
+            try {
+              // Read as a data URL so the canvas never becomes tainted (also works offline).
+              const res = await fetch('assets/icon-512.png', { cache: 'force-cache' });
+              if (!res.ok) return null;
+              const blob = await res.blob();
+              const dataUrl = await new Promise((ok, fail) => {
+                const fr = new FileReader();
+                fr.onload = () => ok(fr.result);
+                fr.onerror = fail;
+                fr.readAsDataURL(blob);
+              });
+              return await new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = dataUrl;
+              });
+            } catch (e) { return null; }
+          })();
+          return noteLogoPromise;
+        }
+
+        // Footer: the two "__" rules are drawn as centred lines through the
+        // middle of the logo and text, so the whole footer sits on one line.
+        function drawNoteFooter(ctx, logo, W, footerY, measureOnly, opts) {
+          if (measureOnly) return;
+          opts = noteImgOpts(opts);
+          const F = NOTE_IMG_FONTS[opts.font];
+          ctx.font = '400 12px ' + F;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const gap = 8, logoSize = NOTE_FOOTER_LOGO;
+          const tw = ctx.measureText(NOTE_FOOTER_TEXT).width;
+          const lineL = 58, lineR = 74;
+          const total = lineL + gap + logoSize + gap + tw + gap + lineR;
+          let x = (W - total) / 2;
+          const fade = noteRgba(opts.ink, .34);
+          const lineH = 2;
+          ctx.fillStyle = fade;
+          ctx.fillRect(x, footerY - lineH / 2, lineL, lineH);
+          x += lineL + gap;
+          if (logo) {
+            ctx.drawImage(logo, x, footerY - logoSize / 2, logoSize, logoSize);
+          } else {
+            ctx.fillStyle = '#4caf50';
+            roundNoteImageRect(ctx, x, footerY - logoSize / 2, logoSize, logoSize, 5);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x + logoSize / 2, footerY, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          x += logoSize + gap;
+          ctx.fillStyle = noteRgba(opts.ink, .62);
+          ctx.fillText(NOTE_FOOTER_TEXT, x, footerY);
+          x += tw + gap;
+          ctx.fillStyle = fade;
+          ctx.fillRect(x, footerY - lineH / 2, lineR, lineH);
+          ctx.textBaseline = 'top';
+        }
+
+        function nrToast(message, isError) {
+          let el = document.getElementById('nrToast');
+          if (!el) {
+            el = document.createElement('div');
+            el.id = 'nrToast';
+            el.className = 'nr-toast';
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
+            document.body.appendChild(el);
+          }
+          el.textContent = message;
+          el.className = 'nr-toast show' + (isError ? ' error' : '');
+          clearTimeout(nrToast._timer);
+          nrToast._timer = setTimeout(() => { el.className = 'nr-toast'; }, 2600);
+        }
+
+        function wrapNoteImageText(ctx, text, maxWidth) {
+          const out = [];
+          String(text || '').split('\n').forEach(para => {
+            if (!para.trim()) { out.push(''); return; }
+            let line = '';
+            para.trim().split(/\s+/).forEach(word => {
+              const next = line ? line + ' ' + word : word;
+              if (line && ctx.measureText(next).width > maxWidth) { out.push(line); line = word; }
+              else line = next;
+            });
+            while (line && ctx.measureText(line).width > maxWidth) {
+              let cut = line.length;
+              while (cut > 1 && ctx.measureText(line.slice(0, cut)).width > maxWidth) cut--;
+              out.push(line.slice(0, cut));
+              line = line.slice(cut);
+            }
+            if (line) out.push(line);
+          });
+          return out;
+        }
+
+        function roundNoteImageRect(ctx, x, y, w, h, r) {
+          if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+          r = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function parseNoteTableRows(lines) {
+          const rows = [];
+          lines.forEach(line => {
+            if (!String(line).includes('|') || String(line).includes('---')) return;
+            let t = String(line).trim();
+            if (t.startsWith('|')) t = t.slice(1);
+            if (t.endsWith('|')) t = t.slice(0, -1);
+            const cells = t.split('|').map(c => c.trim());
+            if (cells.some(c => c)) rows.push(cells);
+          });
+          return rows;
+        }
+
+        // Builds the tree used by the exported mind map (same nesting rules as the app).
+        function noteMindMapTree(mm) {
+          const rootText = String((mm && mm.root) || '').trim();
+          if (!rootText) return null;
+          const root = { text: rootText, children: [] };
+          const stack = [root];
+          (Array.isArray(mm && mm.branches) ? mm.branches : []).forEach(b => {
+            const text = String((b && b.text) || '').trim();
+            if (!text) return;
+            let level = Number(b && b.level) || 0;
+            if (level < 0) level = 0;
+            if (level > 6) level = 6;
+            const depth = Math.min(level + 1, stack.length); // never skip a level
+            const node = { text, children: [], depth };
+            stack[depth - 1].children.push(node);
+            stack.length = depth;
+            stack[depth] = node;
+          });
+          return root;
+        }
+
+        function noteMindMapDepth(tree) {
+          let d = 0;
+          const walk = (nodes, l) => nodes.forEach(n => { d = Math.max(d, l); walk(n.children, l + 1); });
+          walk(tree.children, 1);
+          return d;
+        }
+
+        // Same structure as the saved note: the central idea on the left and every
+        // branch (with its sub-branches) growing to the right. Deep maps get a wider
+        // card so each level keeps a readable width.
+        const NOTE_MM_COL = [0, 150, 128, 110, 96, 86, 78];
+        const NOTE_MM_GAP = 18;
+        const NOTE_MM_ROOT = 150;
+        function noteImageWidth(note) {
+          if (!note || note.kind !== 'mindmap' || !note.mindmap) return NOTE_IMG_W;
+          const tree = noteMindMapTree(note.mindmap);
+          if (!tree) return NOTE_IMG_W;
+          const levels = noteMindMapDepth(tree);
+          if (levels <= 3) return NOTE_IMG_W;
+          let need = NOTE_IMG_PAD * 2 + NOTE_MM_ROOT + NOTE_MM_GAP;
+          for (let d = 1; d <= levels; d++) need += NOTE_MM_COL[d] + (d > 1 ? NOTE_MM_GAP : 0);
+          return Math.min(1120, Math.max(NOTE_IMG_W, Math.round(need)));
+        }
+
+        function noteBoxPath(ctx, x, y, w, h, shape) {
+          const r = shape === 'pill' ? h / 2 : (shape === 'sharp' ? 3 : 10);
+          roundNoteImageRect(ctx, x, y, w, h, Math.min(r, h / 2, w / 2));
+        }
+
+        function noteDrawConnector(ctx, style, px, py, cx, cy) {
+          const mx = (px + cx) / 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          if (style === 'straight') ctx.lineTo(cx, cy);
+          else if (style === 'elbow') { ctx.lineTo(mx, py); ctx.lineTo(mx, cy); ctx.lineTo(cx, cy); }
+          else ctx.bezierCurveTo(mx, py, mx, cy, cx, cy);
+          ctx.stroke();
+        }
+
+        function drawNoteMindMapImage(ctx, mm, PAD, contentW, y, measureOnly, opts) {
+          const tree = noteMindMapTree(mm);
+          if (!tree) return y;
+          opts = noteImgOpts(opts);
+          const F = NOTE_IMG_FONTS[opts.font];
+          const center = opts.align === 'center';
+          const gapX = NOTE_MM_GAP, gapY = 9, sideGap = 16;
+          const palette = noteDesignColors(opts);
+          const multi = !!(NOTE_DESIGNS[opts.design] || {}).multi;
+
+          const rootW = Math.round(Math.min(NOTE_MM_ROOT, Math.max(112, contentW * 0.22)));
+          const rootFS = Math.max(11, Math.round(13 * opts.size));
+          const rootLineH = Math.round(rootFS * 1.35);
+          ctx.font = '700 ' + rootFS + 'px ' + F;
+          const rootLines = wrapNoteImageText(ctx, tree.text, rootW - 24);
+          const rootH = Math.max(44, rootLines.length * rootLineH + 16);
+          const rootX = PAD;
+          const rootRight = rootX + rootW;
+
+          const kids = tree.children;
+          const levelsOf = (nodes, d) => {
+            let m = nodes.length ? d : d - 1;
+            nodes.forEach(n => { m = Math.max(m, levelsOf(n.children, d + 1)); });
+            return m;
+          };
+          const nLevels = Math.max(1, levelsOf(kids, 1));
+
+          const avail = contentW - rootW - gapX;
+          let colW = (avail - (nLevels - 1) * gapX) / nLevels;
+          const cap = nLevels <= 1 ? 220 : (nLevels === 2 ? 180 : NOTE_MM_COL[1]);
+          colW = Math.max(44, Math.min(cap, colW));
+          const fs = Math.max(9.5, Math.min(14, 13.2 * opts.size * (colW / 104)));
+          const lineH = Math.round(fs * 1.38);
+          const padX = 9, padY = 6;
+
+          const walk = (nodes, d, ci) => nodes.forEach((n, i) => {
+            n.depth = d;
+            n.ci = d === 1 ? i : ci;
+            n.width = colW;
+            ctx.font = '400 ' + fs + 'px ' + F;
+            n.lines = wrapNoteImageText(ctx, n.text, colW - padX * 2);
+            n.h = Math.max(28, n.lines.length * lineH + padY * 2);
+            walk(n.children, d + 1, n.ci);
+          });
+          walk(kids, 1, 0);
+
+          const subH = n => {
+            if (!n.children.length) { n.sub = n.h; return n.sub; }
+            let h = 0;
+            n.children.forEach((c, i) => { h += subH(c); if (i) h += gapY; });
+            n.sub = Math.max(n.h, h);
+            return n.sub;
+          };
+          const place = (n, top) => {
+            if (!n.children.length) { n.cy = top + n.sub / 2; return; }
+            const childH = n.children.reduce((a, c) => a + c.sub, 0) + gapY * (n.children.length - 1);
+            let cy = top + (n.sub - childH) / 2;
+            n.children.forEach((c, i) => { place(c, cy); cy += c.sub + (i < n.children.length - 1 ? gapY : 0); });
+            n.cy = (n.children[0].cy + n.children[n.children.length - 1].cy) / 2;
+          };
+          kids.forEach(subH);
+          const hKids = kids.length ? kids.reduce((a, c) => a + c.sub, 0) + sideGap * (kids.length - 1) : 0;
+          const mapH = Math.max(rootH, hKids);
+          const rootY = y + mapH / 2;
+          let top = rootY - hKids / 2;
+          kids.forEach((c, i) => { place(c, top); top += c.sub + (i < kids.length - 1 ? sideGap : 0); });
+
+          const setX = (nodes, left) => nodes.forEach(n => {
+            n.x = left;
+            if (n.children.length) setX(n.children, left + colW + gapX);
+          });
+          setX(kids, rootRight + gapX);
+
+          if (!measureOnly) {
+            const colorOf = n => palette[(multi ? n.ci : 0) % palette.length];
+            ctx.lineWidth = 1.8;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            const connect = (parentX, parentY, nodes) => nodes.forEach(n => {
+              ctx.strokeStyle = noteTones(colorOf(n), opts).line;
+              noteDrawConnector(ctx, opts.line, parentX, parentY, n.x - 1, n.cy);
+              connect(n.x + n.width, n.cy, n.children);
+            });
+            connect(rootRight, rootY, kids);
+
+            // central idea
+            const rootColor = multi ? opts.ink : palette[0];
+            const rootInk = multi ? opts.bg : '#ffffff';
+            noteBoxPath(ctx, rootX, rootY - rootH / 2, rootW, rootH, opts.shape);
+            if (opts.shape === 'outline') {
+              ctx.strokeStyle = rootColor; ctx.lineWidth = 2.2; ctx.stroke();
+            } else {
+              ctx.fillStyle = rootColor; ctx.fill();
+            }
+            ctx.fillStyle = opts.shape === 'outline' ? (multi ? opts.ink : noteTones(palette[0], opts).text) : rootInk;
+            ctx.font = '700 ' + rootFS + 'px ' + F;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            rootLines.forEach((ln, k) => ctx.fillText(ln, rootX + rootW / 2, rootY + (k - (rootLines.length - 1) / 2) * rootLineH));
+            ctx.textAlign = 'left';
+
+            // branches, shaded by depth
+            const drawBoxes = nodes => nodes.forEach(n => {
+              const t = noteTones(colorOf(n), opts);
+              noteBoxPath(ctx, n.x, n.cy - n.h / 2, n.width, n.h, opts.shape);
+              if (opts.shape === 'outline') {
+                ctx.strokeStyle = n.depth === 1 ? t.border1 : t.border2;
+                ctx.lineWidth = n.depth === 1 ? 1.8 : 1.3;
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = n.depth === 1 ? t.fill1 : t.fill2;
+                ctx.fill();
+                ctx.strokeStyle = n.depth === 1 ? t.border1 : t.border2;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+              }
+              ctx.fillStyle = t.text;
+              ctx.font = (n.depth === 1 ? '600 ' : '400 ') + fs + 'px ' + F;
+              ctx.textBaseline = 'middle';
+              ctx.textAlign = center ? 'center' : 'left';
+              const tx = center ? n.x + n.width / 2 : n.x + padX;
+              n.lines.forEach((ln, k) => ctx.fillText(ln, tx, n.cy + (k - (n.lines.length - 1) / 2) * lineH));
+              ctx.textBaseline = 'top';
+              ctx.textAlign = 'left';
+              drawBoxes(n.children);
+            });
+            drawBoxes(kids);
+          }
+          return y + mapH + 10;
+        }
+
+        function drawNoteTableImage(ctx, rows, PAD, contentW, y, measureOnly, opts) {
+          if (!rows.length) return y;
+          opts = noteImgOpts(opts);
+          const F = NOTE_IMG_FONTS[opts.font];
+          const fs = 13.5 * opts.size;
+          const tTone = noteTones(noteDesignColors(opts)[0], opts);
+          const pad = 7, lineH = 18 * opts.size;
+          const cols = Math.max.apply(null, rows.map(r => r.length));
+          const widths = [];
+          for (let c = 0; c < cols; c++) {
+            let w = 44;
+            rows.forEach(r => {
+              ctx.font = '400 ' + fs + 'px ' + F;
+              w = Math.max(w, ctx.measureText(r[c] || '').width + pad * 2);
+            });
+            widths.push(w);
+          }
+          const total = widths.reduce((a, b) => a + b, 0);
+          const scale = total > contentW ? contentW / total : 1;
+          const finalWidths = widths.map(w => w * scale);
+          const heights = rows.map(r => {
+            let lines = 1;
+            for (let c = 0; c < cols; c++) {
+              ctx.font = '400 ' + fs + 'px ' + F;
+              lines = Math.max(lines, wrapNoteImageText(ctx, r[c] || '', finalWidths[c] - pad * 2).length);
+            }
+            return lines * lineH + pad * 2;
+          });
+          let rowY = y;
+          rows.forEach((r, ri) => {
+            const h = heights[ri];
+            let cellX = PAD;
+            for (let c = 0; c < cols; c++) {
+              const w = finalWidths[c];
+              if (!measureOnly) {
+                ctx.fillStyle = ri === 0 ? tTone.fill1 : (tTone.dark ? noteMix(opts.bg, '#ffffff', .07) : '#ffffff');
+                ctx.fillRect(cellX, rowY, w, h);
+                ctx.strokeStyle = tTone.border2;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(cellX + .5, rowY + .5, w - 1, h - 1);
+                ctx.font = (ri === 0 ? '700 ' : '400 ') + fs + 'px ' + F;
+                ctx.fillStyle = ri === 0 ? tTone.text : (tTone.dark ? opts.ink : '#2a2a2a');
+                const cellLines = wrapNoteImageText(ctx, r[c] || '', w - pad * 2);
+                cellLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, cellX + pad, rowY + pad + k * lineH); });
+              }
+              cellX += w;
+            }
+            rowY += h;
+          });
+          return rowY;
+        }
+
+        // Draws the note on a canvas. When measureOnly is true nothing is painted and the
+        // final Y (content height) is returned, so the canvas can be sized in one go.
+        function drawNoteOnCanvas(ctx, note, fileImage, logoImage, totalHeight, measureOnly, opts) {
+          opts = noteImgOpts(opts);
+          const W = opts.width, PAD = NOTE_IMG_PAD, contentW = W - PAD * 2;
+          const F = NOTE_IMG_FONTS[opts.font];
+          const mainSize = 15 * opts.size;
+          const smallSize = 13 * opts.size;
+          const bulletLineH = 22 * opts.size;
+          const mainFont = '400 ' + mainSize + 'px ' + F;
+          const smallFont = '400 ' + smallSize + 'px ' + F;
+          const ink = opts.ink;
+          const muted = noteRgba(ink, .62);
+          const center = opts.align === 'center';
+          const alignX = center ? PAD + contentW / 2 : PAD;
+          ctx.textAlign = center ? 'center' : 'left';
+          ctx.textBaseline = 'top';
+          let y = PAD;
+          const minHeight = Math.round(W * 4 / 3); // 3:4 feed ratio
+          const finalHeight = totalHeight || Math.max(minHeight, y + PAD + 58);
+
+          if (!measureOnly) {
+            ctx.fillStyle = opts.bg;
+            ctx.fillRect(0, 0, W, finalHeight);
+          }
+
+          const drawText = (text, font, color, lineH, gapAfter) => {
+            ctx.font = font;
+            ctx.textAlign = center ? 'center' : 'left';
+            const lines = wrapNoteImageText(ctx, text, contentW);
+            if (!measureOnly) {
+              ctx.fillStyle = color;
+              lines.forEach((ln, k) => { if (ln) ctx.fillText(ln, alignX, y + k * lineH); });
+            }
+            y += Math.max(1, lines.length) * lineH + (gapAfter || 0);
+          };
+
+          const when = noteWhen(note);
+          if (when) drawText(when, smallFont, muted, 18 * opts.size, 10);
+
+          if (note.kind === 'mindmap' && note.mindmap) {
+            y = drawNoteMindMapImage(ctx, note.mindmap, PAD, contentW, y, measureOnly, opts);
+          } else {
+            const raw = String(note.text || '').replace(/^Created: [^\n]*\n*/, '');
+            const lines = raw.split('\n');
+            const kindOf = l => l.includes('|') ? 'table' : (noteBulletMatch(l) ? 'bullet' : 'text');
+            let buf = [], kind = 'text';
+            const flush = () => {
+              if (!buf.length) return;
+              if (kind === 'table') {
+                y = drawNoteTableImage(ctx, parseNoteTableRows(buf), PAD, contentW, y, measureOnly, opts);
+                y += 10;
+              } else if (kind === 'bullet') {
+                const items = [];
+                buf.forEach(l => {
+                  const m = noteBulletMatch(l);
+                  if (m) items.push({ level: Math.min(6, Math.floor(m[1].replace(/\t/g, '  ').length / 2)), text: m[3] });
+                });
+                items.forEach(it => {
+                  const indent = 14 + it.level * 18;
+                  ctx.font = mainFont;
+                  const wrapped = wrapNoteImageText(ctx, it.text, contentW - indent - 26);
+                  const widths = wrapped.map(ln => ctx.measureText(ln).width);
+                  const maxW = widths.reduce((a, b) => Math.max(a, b), 0);
+                  const blockX = center
+                    ? PAD + indent + Math.max(0, (contentW - indent - 26 - maxW) / 2)
+                    : PAD + indent + 10;
+                  if (!measureOnly) {
+                    ctx.fillStyle = noteDesignColors(opts)[0];
+                    ctx.beginPath();
+                    ctx.arc(blockX - 9, y + bulletLineH / 2 - 2, 2.5 * Math.min(1.25, opts.size), 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = ink;
+                    wrapped.forEach((ln, k) => {
+                      if (!ln) return;
+                      const x = center ? blockX + (maxW - widths[k]) / 2 : blockX;
+                      ctx.fillText(ln, x, y + k * bulletLineH);
+                    });
+                  }
+                  y += Math.max(1, wrapped.length) * bulletLineH + 2;
+                });
+                y += 6;
+              } else if (buf.join('\n').trim()) {
+                drawText(buf.join('\n').trim(), mainFont, ink, 22 * opts.size, 10);
+              }
+              buf = [];
+            };
+            lines.forEach(l => {
+              const k = kindOf(l);
+              if (buf.length && k !== kind) flush();
+              kind = k;
+              buf.push(l);
+            });
+            flush();
+          }
+
+          if (note.file) {
+            if (fileImage) {
+              const maxW = contentW, maxH = 420;
+              const ratio = Math.min(maxW / fileImage.width, maxH / fileImage.height, 1);
+              const iw = Math.max(1, Math.round(fileImage.width * ratio));
+              const ih = Math.max(1, Math.round(fileImage.height * ratio));
+              if (!measureOnly) ctx.drawImage(fileImage, center ? PAD + (contentW - iw) / 2 : PAD, y, iw, ih);
+              y += ih + 10;
+            } else if (note.file.name) {
+              drawText('📎 ' + note.file.name, smallFont, muted, 18 * opts.size, 8);
+            }
+          }
+
+          // footer: pinned to the bottom of the 3:4 card (or under the content when it is taller)
+          const footerY = finalHeight - 34;
+          drawNoteFooter(ctx, logoImage, W, footerY, measureOnly, opts);
+          return { contentEnd: y, height: finalHeight };
+        }
+
+        function loadNoteImageFile(note) {
+          return new Promise(resolve => {
+            if (!note || !note.file || !/^image\//i.test(note.file.type || '') || !note.file.data) return resolve(null);
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = note.file.data;
+          });
+        }
+
+        async function buildNoteImageBlob(note, opts) {
+          const W = noteImageWidth(note);
+          opts = Object.assign(noteImgOpts(opts), { width: W });
+          const [img, logo] = await Promise.all([loadNoteImageFile(note), loadNoteLogo()]);
+          const minHeight = Math.round(W * 4 / 3);
+          const probe = document.createElement('canvas').getContext('2d');
+          const measured = drawNoteOnCanvas(probe, note, img, logo, 0, true, opts);
+          const totalHeight = Math.max(minHeight, measured.contentEnd + NOTE_IMG_PAD + 58);
+          const scale = NOTE_IMG_SCALE;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(W * scale);
+          canvas.height = Math.round(totalHeight * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          drawNoteOnCanvas(ctx, note, img, logo, totalHeight, false, opts);
+          return new Promise((resolve, reject) => {
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not create the note image.')), 'image/png');
+          });
+        }
+
+        function noteImageFileName(note) {
+          const d = String(noteWhen(note) || '').replace(/[^0-9A-Za-z]+/g, '-').replace(/^-+|-+$/g, '');
+          return 'nothing-reminder-note' + (d ? '-' + d : '') + '.png';
+        }
+
+        async function shareNoteAsImage(index, opts) {
+          const note = appData.notes[index];
+          if (!note) return;
+          try {
+            const blob = await buildNoteImageBlob(note, opts);
+            const file = new File([blob], noteImageFileName(note), { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({ files: [file], title: 'Nothing Reminder note', text: 'Shared from Nothing Reminder' });
+                nrToast('Note shared.');
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = file.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            nrToast('Note image downloaded.');
+          } catch (err) {
+            console.warn('Note image share failed:', err);
+            nrToast('Could not create the note image. Please try again.', true);
+          }
+        }
+
+        // ---------- Share dialog: preview + export customization ----------
+        let notePreviewNote = null;
+        let notePreviewImg = null;
+        let notePreviewLogo = null;
+        let notePreviewRaf = 0;
+
+        function ensureNoteShareDialog() {
+          let backdrop = document.getElementById('nrShareDialog');
+          if (backdrop) return backdrop;
+          backdrop = document.createElement('div');
+          backdrop.id = 'nrShareDialog';
+          backdrop.className = 'nr-dialog-backdrop';
+          backdrop.innerHTML =
+            '<div class="nr-dialog" role="dialog" aria-modal="true" aria-labelledby="nrShareTitle">' +
+              '<h3 id="nrShareTitle">Share note as image</h3>' +
+              '<p class="nr-dialog-sub">Live preview — pick a style, then share. The app-logo footer always stays fixed.</p>' +
+              '<div class="nr-preview-wrap"><canvas id="nrSharePreview" aria-label="Image preview"></canvas></div>' +
+              '<div class="nr-opt-grid">' +
+                '<div class="nr-field"><span>Alignment</span>' +
+                  '<span class="nr-seg" role="group" aria-label="Text alignment">' +
+                    '<button type="button" data-align="left" aria-pressed="true">Left</button>' +
+                    '<button type="button" data-align="center" aria-pressed="false">Center</button>' +
+                  '</span>' +
+                '</div>' +
+                '<div class="nr-field"><label for="nrFont">Font</label>' +
+                  '<select id="nrFont">' +
+                    '<option value="system">System</option>' +
+                    '<option value="serif">Serif</option>' +
+                    '<option value="rounded">Rounded</option>' +
+                    '<option value="mono">Mono</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="nr-field"><label for="nrSize">Text size</label>' +
+                  '<span class="nr-field-row"><input id="nrSize" type="range" min="80" max="160" step="5" value="100"><span class="nr-size-val" id="nrSizeVal">100%</span></span>' +
+                '</div>' +
+                '<div class="nr-field nr-field-wide"><span>Design</span>' +
+                  '<span class="nr-swatches nr-designs" id="nrDesigns" role="group" aria-label="Design"></span>' +
+                '</div>' +
+                '<div class="nr-field nr-mm-only"><label for="nrShape">Box style</label>' +
+                  '<select id="nrShape"></select>' +
+                '</div>' +
+                '<div class="nr-field nr-mm-only"><label for="nrLine">Lines</label>' +
+                  '<select id="nrLine"></select>' +
+                '</div>' +
+                '<div class="nr-field"><span>Background</span>' +
+                  '<span class="nr-swatches" id="nrBgSwatches"></span>' +
+                  '<input id="nrBg" type="color" value="#ffffff" aria-label="Background colour">' +
+                '</div>' +
+                '<div class="nr-field"><label for="nrInk">Text colour</label>' +
+                  '<input id="nrInk" type="color" value="#242424">' +
+                '</div>' +
+              '</div>' +
+              '<p class="nr-dialog-note">Tip: a dark background switches the text colour to light automatically.</p>' +
+              '<div class="nr-dialog-actions">' +
+                '<button type="button" class="secondary" id="nrShareCancel">Cancel</button>' +
+                '<button type="button" id="nrShareGo">Share image</button>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(backdrop);
+
+          const sw = backdrop.querySelector('#nrBgSwatches');
+          NOTE_IMG_SWATCHES.forEach(hex => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.bg = hex;
+            b.style.background = hex;
+            b.title = hex;
+            b.setAttribute('aria-label', 'Background ' + hex);
+            sw.appendChild(b);
+          });
+
+          const dz = backdrop.querySelector('#nrDesigns');
+          Object.keys(NOTE_DESIGNS).forEach(key => {
+            const d = NOTE_DESIGNS[key];
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.design = key;
+            b.textContent = d.name;
+            b.style.background = d.multi
+              ? 'linear-gradient(90deg,' + d.colors.join(',') + ')'
+              : d.colors[0];
+            b.setAttribute('aria-label', 'Design ' + d.name);
+            dz.appendChild(b);
+          });
+          const fillSel = (id, map) => {
+            const el = backdrop.querySelector(id);
+            Object.keys(map).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = map[k]; el.appendChild(o); });
+          };
+          fillSel('#nrShape', NOTE_SHAPES);
+          fillSel('#nrLine', NOTE_LINES);
+          dz.addEventListener('click', e => {
+            const b = e.target.closest('[data-design]');
+            if (!b) return;
+            saveNoteImgStyle({ design: b.dataset.design });
+            syncNoteShareControls();
+            scheduleNotePreview();
+          });
+          backdrop.querySelector('#nrShape').addEventListener('change', e => { saveNoteImgStyle({ shape: e.target.value }); scheduleNotePreview(); });
+          backdrop.querySelector('#nrLine').addEventListener('change', e => { saveNoteImgStyle({ line: e.target.value }); scheduleNotePreview(); });
+
+          const updateAlign = align => {
+            backdrop.querySelectorAll('[data-align]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.align === align)));
+            saveNoteImgStyle({ align });
+            scheduleNotePreview();
+          };
+          backdrop.querySelectorAll('[data-align]').forEach(b => {
+            b.addEventListener('click', () => updateAlign(b.dataset.align));
+          });
+          backdrop.querySelector('#nrFont').addEventListener('change', e => {
+            saveNoteImgStyle({ font: e.target.value });
+            scheduleNotePreview();
+          });
+          backdrop.querySelector('#nrSize').addEventListener('input', e => {
+            const pct = Number(e.target.value) || 100;
+            backdrop.querySelector('#nrSizeVal').textContent = pct + '%';
+            saveNoteImgStyle({ size: pct / 100 });
+            scheduleNotePreview();
+          });
+          const setBg = hex => {
+            const style = saveNoteImgStyle({ bg: hex });
+            backdrop.querySelector('#nrBg').value = style.bg;
+            if (style.inkAuto) {
+              const ink = noteContrastInk(style.bg);
+              backdrop.querySelector('#nrInk').value = ink;
+              saveNoteImgStyle({ ink, inkAuto: true });
+            }
+            syncNoteShareControls();
+            scheduleNotePreview();
+          };
+          backdrop.querySelector('#nrBgSwatches').addEventListener('click', e => {
+            const b = e.target.closest('[data-bg]');
+            if (b) setBg(b.dataset.bg);
+          });
+          backdrop.querySelector('#nrBg').addEventListener('input', e => setBg(e.target.value));
+          backdrop.querySelector('#nrInk').addEventListener('input', e => {
+            saveNoteImgStyle({ ink: e.target.value, inkAuto: false });
+            syncNoteShareControls();
+            scheduleNotePreview();
+          });
+          backdrop.querySelector('#nrShareCancel').addEventListener('click', closeNoteShareDialog);
+          backdrop.querySelector('#nrShareGo').addEventListener('click', async () => {
+            const idx = Number(backdrop.dataset.index);
+            const style = getNoteImgStyle();
+            closeNoteShareDialog();
+            await shareNoteAsImage(idx, style);
+          });
+          backdrop.addEventListener('mousedown', e => { if (e.target === backdrop) closeNoteShareDialog(); });
+          return backdrop;
+        }
+
+        function syncNoteShareControls() {
+          const backdrop = document.getElementById('nrShareDialog');
+          if (!backdrop) return;
+          const style = getNoteImgStyle();
+          backdrop.querySelectorAll('[data-align]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.align === style.align)));
+          backdrop.querySelector('#nrFont').value = style.font;
+          backdrop.querySelector('#nrShape').value = style.shape;
+          backdrop.querySelector('#nrLine').value = style.line;
+          backdrop.querySelectorAll('[data-design]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.design === style.design)));
+          const isMM = !!(notePreviewNote && notePreviewNote.kind === 'mindmap');
+          backdrop.querySelectorAll('.nr-mm-only').forEach(el => { el.style.display = isMM ? '' : 'none'; });
+          backdrop.querySelector('#nrSize').value = String(Math.round(style.size * 100));
+          backdrop.querySelector('#nrSizeVal').textContent = Math.round(style.size * 100) + '%';
+          backdrop.querySelector('#nrBg').value = style.bg;
+          backdrop.querySelector('#nrInk').value = style.ink;
+          backdrop.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bg.toLowerCase() === style.bg.toLowerCase())));
+        }
+
+        function renderNoteSharePreview() {
+          const canvas = document.getElementById('nrSharePreview');
+          if (!canvas || !notePreviewNote) return;
+          const W = noteImageWidth(notePreviewNote);
+          const opts = Object.assign(noteImgOpts(getNoteImgStyle()), { width: W });
+          const probe = canvas.getContext('2d');
+          const measured = drawNoteOnCanvas(probe, notePreviewNote, notePreviewImg, notePreviewLogo, 0, true, opts);
+          const minHeight = Math.round(W * 4 / 3);
+          const totalHeight = Math.max(minHeight, measured.contentEnd + NOTE_IMG_PAD + 58);
+          const k = Math.min(0.42, 1700 / totalHeight);
+          canvas.width = Math.max(1, Math.round(W * k));
+          canvas.height = Math.max(1, Math.round(totalHeight * k));
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.scale(k, k);
+          drawNoteOnCanvas(ctx, notePreviewNote, notePreviewImg, notePreviewLogo, totalHeight, false, opts);
+        }
+
+        function scheduleNotePreview() {
+          if (notePreviewRaf) return;
+          notePreviewRaf = requestAnimationFrame(() => { notePreviewRaf = 0; renderNoteSharePreview(); });
+        }
+
+        function closeNoteShareDialog() {
+          const backdrop = document.getElementById('nrShareDialog');
+          if (!backdrop || !backdrop.classList.contains('open')) return;
+          backdrop.classList.remove('open');
+          document.body.classList.remove('nr-dialog-open');
+          const prev = backdrop._prevFocus;
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (e) {} }
+        }
+
+        async function openNoteShareDialog(index) {
+          const note = appData.notes[index];
+          if (!note) return;
+          const backdrop = ensureNoteShareDialog();
+          backdrop.dataset.index = String(index);
+          notePreviewNote = note;
+          [notePreviewImg, notePreviewLogo] = await Promise.all([loadNoteImageFile(note), loadNoteLogo()]);
+          syncNoteShareControls();
+          const canvas = backdrop.querySelector('#nrSharePreview');
+          canvas.width = 2; canvas.height = 2;
+          backdrop._prevFocus = document.activeElement;
+          backdrop.classList.add('open');
+          document.body.classList.add('nr-dialog-open');
+          renderNoteSharePreview();
+          const go = backdrop.querySelector('#nrShareGo');
+          if (go) setTimeout(() => { try { go.focus(); } catch (e) {} }, 30);
+        }
+
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Escape') return;
+          const backdrop = document.getElementById('nrShareDialog');
+          if (backdrop && backdrop.classList.contains('open')) { e.preventDefault(); closeNoteShareDialog(); }
+        });
+
+
         // Update renderHomeNotes function to handle table formatting
         function renderHomeNotes(){
           const container = byId('homeNotesContainer');
@@ -4152,7 +5328,9 @@ render();
             dateRow.style.marginBottom = '2px';
             dateRow.textContent = noteWhen(n);
             text.appendChild(dateRow);
-            if(n.isTable && n.text) {
+            if (n.kind === 'mindmap' && n.mindmap) {
+              text.appendChild(renderMindMap(n.mindmap, 28, 8));
+            } else if ((n.isTable || noteHasBullets(n.text)) && n.text) {
               text.appendChild(renderNoteRichText(n.text, 200));
             } else {
               const full = n.text || (n.file && n.file.name ? '📎 ' + n.file.name : '');
@@ -4199,7 +5377,16 @@ render();
             const left=document.createElement('div'); left.className='item-left';
 
             const text=document.createElement('div');
-            if(note.isTable && note.text) {
+            if(note.kind === 'mindmap' && note.mindmap) {
+              const when = document.createElement('small');
+              when.style.opacity = '0.7';
+              when.style.display = 'block';
+              when.style.marginBottom = '6px';
+              when.textContent = noteWhen(note);
+              text.appendChild(when);
+              text.appendChild(renderMindMap(note.mindmap));
+
+            } else if((note.isTable || noteHasBullets(note.text)) && note.text) {
               const when = document.createElement('small');
               when.style.opacity = '0.7';
               when.style.display = 'block';
@@ -4268,12 +5455,20 @@ render();
             editBtn.title = 'Edit';
             editBtn.addEventListener('click', () => editNote(i));
 
+            const shareBtn = document.createElement('button');
+            shareBtn.className = 'icon-small share-note-btn';
+            shareBtn.title = 'Share note as image';
+            shareBtn.setAttribute('aria-label', 'Share note as image');
+            shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6.5h14V13"/></svg>';
+            shareBtn.addEventListener('click', () => openNoteShareDialog(i));
+
             const delBtn=document.createElement('button');
             delBtn.className='icon-small'; delBtn.textContent='🗑️';
             delBtn.title='Delete';
             delBtn.addEventListener('click',()=>{ deleteNote(i); });
 
             right.appendChild(editBtn);
+            right.appendChild(shareBtn);
             right.appendChild(delBtn);
             li.appendChild(left); li.appendChild(right); frag.appendChild(li);
           });
@@ -4759,6 +5954,11 @@ render();
           const note = appData.notes[index];
           editingNoteIndex = index;
 
+          const isMindmap = note.kind === 'mindmap' && !!note.mindmap;
+          byId('mmRoot').value = isMindmap ? (note.mindmap.root || '') : '';
+          byId('mmBranches').value = isMindmap ? formatMindMapBranches(note.mindmap) : '';
+          setNoteMindmapMode(isMindmap);
+
           const rawText = (note.text || '').replace(/^Created: [^\n]*\n\n/, '');
           if (typeof window.nrTblReset === 'function') window.nrTblReset();
           byId('noteFile').value = '';
@@ -4804,8 +6004,9 @@ render();
 
         // Updated saveNote (removed AI-related code)
         function saveNote(){
-          let text = byId('noteText').value.trim();
-          if (typeof window.nrTblSerialize === 'function') {
+          const mindmapMode = !!(byId('noteMindmapToggle') && byId('noteMindmapToggle').getAttribute('aria-pressed') === 'true');
+          let text = mindmapMode ? '' : byId('noteText').value.trim();
+          if (!mindmapMode && typeof window.nrTblSerialize === 'function') {
             const tt = window.nrTblSerialize();
             if (tt === null) return;
             if (tt) text = (text ? text + '\n\n' : '') + tt;
@@ -4814,11 +6015,22 @@ render();
           const file = fileInput.files[0];
           // a note is a table when it was made with Insert Table (| rows and a --- line)
           const wasTable = editingNoteIndex !== null && appData.notes[editingNoteIndex] && appData.notes[editingNoteIndex].isTable;
-          const isTableFormat = text.includes('|') && (text.includes('---') || !!wasTable);
+          const isTableFormat = !mindmapMode && text.includes('|') && (text.includes('---') || !!wasTable);
+
+          // Mind map notes keep the map structured instead of storing it as text.
+          let mindmap = null;
+          if (mindmapMode) {
+            const root = byId('mmRoot').value.trim();
+            const branches = parseMindMapBranches(byId('mmBranches').value);
+            if (!root && !branches.length) { alert('Add a central idea and at least one branch for the mind map.'); return; }
+            if (!root) { alert('Add a central idea for the mind map.'); return; }
+            if (!branches.length) { alert('Add at least one branch for the mind map.'); return; }
+            mindmap = { root: root.substring(0, 120), branches };
+          }
 
           const prevNote = (editingNoteIndex !== null) ? appData.notes[editingNoteIndex] : null;
           const keepFile = (!file && prevNote && prevNote.file) ? prevNote.file : null;
-          if(!text && !file && !keepFile){
+          if(!mindmap && !text && !file && !keepFile){
             alert('Note cannot be empty. Please add text or a file.');
             return;
           }
@@ -4826,8 +6038,8 @@ render();
           // Format date for all notes
           const noteDate = formatDateDMYWithTime(new Date());
 
-          // date + time is kept in createdAt and shown above the table in Notes and Home
-          let noteText = text;
+          // date + time is kept in createdAt and shown above the table/mind map in Notes and Home
+          let noteText = mindmap ? '' : text;
 
           const noteObj = {
             text: noteText,
@@ -4835,6 +6047,10 @@ render();
             file: keepFile,
             isTable: isTableFormat,
           };
+          if (mindmap) {
+            noteObj.kind = 'mindmap';
+            noteObj.mindmap = mindmap;
+          }
 
           const finalizeSave = (noteObj) => {
               if(editingNoteIndex !== null){
@@ -4847,6 +6063,9 @@ render();
               hideForm(byId('noteFormContainer'));
               byId('showAddNoteBtn').classList.remove('open');
               byId('noteText').value='';
+              if (byId('mmRoot')) byId('mmRoot').value = '';
+              if (byId('mmBranches')) byId('mmBranches').value = '';
+              setNoteMindmapMode(false);
               fileInput.value='';
               { const kk = byId('noteFileKeep'); if (kk) kk.style.display = 'none'; }
               byId('saveNoteBtn').textContent = 'Save';
@@ -5107,11 +6326,16 @@ render();
                 stepEl.appendChild(top);
                 return stepEl;
               };
-              // Notes are shown exactly like on the Notes page (text/table, date, file)
+              // Notes are shown exactly like on the Notes page (text/bullets/table/mind map, date, file)
               let noteBits = null;
               if (t.type === 'notes') {
                 const text = document.createElement('div');
-                if (it.isTable && it.text) {
+                if (it.kind === 'mindmap' && it.mindmap) {
+                  const when = document.createElement('small');
+                  when.style.cssText = 'opacity:.7;display:block;margin-bottom:6px;';
+                  when.textContent = noteWhen(it);
+                  text.append(when, renderMindMap(it.mindmap));
+                } else if ((it.isTable || noteHasBullets(it.text)) && it.text) {
                   const when = document.createElement('small');
                   when.style.cssText = 'opacity:.7;display:block;margin-bottom:6px;';
                   when.textContent = noteWhen(it);
@@ -5622,10 +6846,15 @@ render();
             const recentNotes = appData.notes.slice().reverse();
             recentNotes.forEach(n => {
                 let notePreview = n.text;
-                if (n.isTable) notePreview = "[Table Note]";
-                else if (notePreview && notePreview.length > 30) notePreview = notePreview.substring(0, 30) + "...";
+                if (n.kind === 'mindmap' && n.mindmap) {
+                    const branches = Array.isArray(n.mindmap.branches) ? n.mindmap.branches.length : 0;
+                    notePreview = `[Mind map] ${n.mindmap.root || 'Untitled'} (${branches} branch${branches === 1 ? '' : 'es'})`;
+                }
+                else if (n.isTable) notePreview = "[Table Note]";
+                else if (notePreview && noteHasBullets(notePreview)) notePreview = notePreview.replace(/^\s*[-*•]\s+/gm, '• ').replace(/\s*\n+\s*/g, ' · ');
                 else if (!notePreview && n.file) notePreview = `[File: ${n.file.name}]`;
                 else if (!notePreview) notePreview = "[Empty Note]";
+                if (notePreview && notePreview.length > 30) notePreview = notePreview.substring(0, 30) + "...";
                 const datePart = n.createdAt ? n.createdAt.split(' ')[0] : '';
                 summary.push(`- ${notePreview} (${datePart})`);
             });
@@ -8546,6 +9775,9 @@ render();
                   hideForm(byId('noteFormContainer'));
                   byId('showAddNoteBtn').classList.remove('open');
                   editingNoteIndex = null;
+                  if (byId('mmRoot')) byId('mmRoot').value = '';
+                  if (byId('mmBranches')) byId('mmBranches').value = '';
+                  setNoteMindmapMode(false);
                   { const kk = byId('noteFileKeep'); if (kk) kk.style.display = 'none'; }
                   byId('saveNoteBtn').textContent = 'Save';
                 });
@@ -10040,6 +11272,171 @@ render();
               });
 
               ['saveNoteBtn', 'cancelNoteBtn'].forEach(id => { const b = g(id); if (b) b.addEventListener('click', () => setTimeout(reset, 0)); });
+            })();
+
+            /* ---------------- NOTES: BULLETS + MIND MAP ---------------- */
+            (function () {
+              const g = id => document.getElementById(id);
+              const ta = g('noteText');
+              const bulletBtn = g('insertBulletBtn');
+              const mmToggle = g('noteMindmapToggle');
+              const mmRoot = g('mmRoot');
+              const mmBranches = g('mmBranches');
+              if (!ta) return;
+
+              const isBulletLine = l => /^\s*[-*•]\s+/.test(l);
+
+              function selectedLineRange() {
+                const v = ta.value;
+                const s = ta.selectionStart, e = ta.selectionEnd;
+                const start = v.lastIndexOf('\n', s - 1) + 1;
+                let end = v.indexOf('\n', e);
+                if (end === -1) end = v.length;
+                return { start, end, block: v.slice(start, end), collapsed: s === e };
+              }
+
+              function toggleBullet() {
+                const { start, end, block, collapsed } = selectedLineRange();
+                if (!block.trim()) {
+                  ta.setRangeText('• ', start, end, 'end');
+                  ta.setSelectionRange(start + 2, start + 2);
+                  ta.focus();
+                  return;
+                }
+                const lines = block.split('\n');
+                const allBullets = lines.every(l => !l.trim() || isBulletLine(l));
+                const next = lines.map(l => {
+                  if (!l.trim()) return l;
+                  if (allBullets) return l.replace(/^(\s*)[-*•]\s+/, '$1');
+                  return l.replace(/^(\s*)/, '$1• ');
+                }).join('\n');
+                ta.setRangeText(next, start, end, 'select');
+                if (collapsed) { const p = start + next.length; ta.setSelectionRange(p, p); }
+                ta.focus();
+              }
+
+              function indentBullet(outdent) {
+                const v = ta.value, pos = ta.selectionStart;
+                const start = v.lastIndexOf('\n', pos - 1) + 1;
+                const line = v.slice(start);
+                if (!isBulletLine(line)) return false;
+                if (outdent) {
+                  const ws = (line.match(/^[ \t]*/) || [''])[0];
+                  const n = ws.startsWith('\t') ? 1 : Math.min(2, ws.length);
+                  if (!n) return true;
+                  ta.value = v.slice(0, start) + line.slice(n);
+                  ta.selectionStart = ta.selectionEnd = Math.max(start, pos - n);
+                } else {
+                  ta.value = v.slice(0, start) + '  ' + line;
+                  ta.selectionStart = ta.selectionEnd = pos + 2;
+                }
+                return true;
+              }
+
+              if (bulletBtn) bulletBtn.addEventListener('click', toggleBullet);
+
+              ta.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey && ta.selectionStart === ta.selectionEnd) {
+                  const v = ta.value, pos = ta.selectionStart;
+                  const start = v.lastIndexOf('\n', pos - 1) + 1;
+                  const m = v.slice(start, pos).match(/^([ \t]*)([-*•])\s+(.*)$/);
+                  if (!m) return;
+                  e.preventDefault();
+                  if (!m[3].trim()) {
+                    ta.setRangeText('', start, pos, 'end');
+                  } else {
+                    ta.setRangeText('\n' + m[1] + m[2] + ' ', pos, pos, 'end');
+                  }
+                } else if (e.key === 'Tab') {
+                  if (indentBullet(e.shiftKey)) e.preventDefault();
+                }
+              });
+
+              // ---- mind map: toggle button + explicit sub-branch tools ----
+              const mmAddBranchBtn = g('mmAddBranchBtn');
+              const mmAddSubBranchBtn = g('mmAddSubBranchBtn');
+              const mmIndentBtn = g('mmIndentBtn');
+              const mmOutdentBtn = g('mmOutdentBtn');
+
+              const mmLineStart = (value, pos) => value.lastIndexOf('\n', pos - 1) + 1;
+              const mmLevelOf = line => (
+                Math.min(6, Math.floor(((line.match(/^[ \t]*/) || [''])[0]).replace(/\t/g, '  ').length / 2))
+              );
+
+              function mmInsertBranch(deep) {
+                if (!mmBranches) return;
+                const v = mmBranches.value, pos = mmBranches.selectionStart;
+                const start = mmLineStart(v, pos);
+                let end = v.indexOf('\n', pos);
+                if (end === -1) end = v.length;
+                const level = Math.min(6, mmLevelOf(v.slice(start, end)) + (deep ? 1 : 0));
+                const insertion = (v.trim() ? '\n' : '') + '  '.repeat(level);
+                mmBranches.value = v.slice(0, end) + insertion + v.slice(end);
+                const caret = end + insertion.length;
+                mmBranches.setSelectionRange(caret, caret);
+                mmBranches.focus();
+                updateMindMapPreview();
+              }
+
+              function mmChangeIndent(outdent) {
+                if (!mmBranches) return;
+                const v = mmBranches.value;
+                const s = mmBranches.selectionStart, e = mmBranches.selectionEnd;
+                const start = mmLineStart(v, s);
+                let end = v.indexOf('\n', e);
+                if (end === -1) end = v.length;
+                const block = v.slice(start, end);
+                if (!block.trim()) return;
+                let delta = 0;
+                const lines = block.split('\n').map(line => {
+                  if (!line.trim()) return line;
+                  if (outdent) {
+                    const ws = (line.match(/^[ \t]*/) || [''])[0];
+                    const take = ws.startsWith('\t') ? 1 : Math.min(2, ws.length);
+                    delta = Math.min(delta, -take);
+                    return line.slice(take);
+                  }
+                  delta = Math.max(delta, 2);
+                  return '  ' + line;
+                });
+                mmBranches.value = v.slice(0, start) + lines.join('\n') + v.slice(end);
+                const caret = Math.max(start, s + (s > start ? delta : 0));
+                mmBranches.setSelectionRange(caret, caret);
+                mmBranches.focus();
+                updateMindMapPreview();
+              }
+
+              if (mmToggle) mmToggle.addEventListener('click', () => {
+                setNoteMindmapMode(mmToggle.getAttribute('aria-pressed') !== 'true');
+              });
+              if (mmAddBranchBtn) mmAddBranchBtn.addEventListener('click', () => mmInsertBranch(false));
+              if (mmAddSubBranchBtn) mmAddSubBranchBtn.addEventListener('click', () => mmInsertBranch(true));
+              if (mmIndentBtn) mmIndentBtn.addEventListener('click', () => mmChangeIndent(false));
+              if (mmOutdentBtn) mmOutdentBtn.addEventListener('click', () => mmChangeIndent(true));
+              if (mmRoot) mmRoot.addEventListener('input', updateMindMapPreview);
+              if (mmBranches) {
+                mmBranches.addEventListener('input', updateMindMapPreview);
+                mmBranches.addEventListener('keydown', e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    const v = mmBranches.value, pos = mmBranches.selectionStart;
+                    const start = mmLineStart(v, pos);
+                    const line = v.slice(start, pos);
+                    const indent = (line.match(/^[ \t]*/) || [''])[0];
+                    if (indent && !line.trim()) {
+                      e.preventDefault();
+                      mmBranches.setRangeText('', start, pos, 'end');
+                      return;
+                    }
+                    if (indent) {
+                      e.preventDefault();
+                      mmBranches.setRangeText('\n' + indent, pos, pos, 'end');
+                    }
+                  } else if (e.key === 'Tab') {
+                    e.preventDefault();
+                    mmChangeIndent(e.shiftKey);
+                  }
+                });
+              }
             })();
 
             // ========= GOOGLE TRENDS ================

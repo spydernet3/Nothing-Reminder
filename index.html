@@ -4441,20 +4441,31 @@ render();
         const NOTE_STYLE_KEY = 'nrNoteImageStyle';
         let noteImgStyleCache = null;
 
+        // Phones get the wallpaper format by default (users can switch to the card).
+        function noteIsMobile() {
+          try {
+            if (typeof navigator === 'undefined') return false;
+            const ua = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+            const touch = (navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width, screen.height) <= 900;
+            return ua || touch;
+          } catch (e) { return false; }
+        }
+
         function noteImgOpts(o) {
           o = o || {};
           const font = NOTE_IMG_FONTS[o.font] ? o.font : NOTE_IMG_DEFAULTS.font;
           let size = Number(o.size);
           if (!isFinite(size)) size = 1;
-          size = Math.max(0.8, Math.min(1.6, size));
+          size = Math.max(0.8, Math.min(2, size));
           return {
-            align: o.align === 'center' ? 'center' : 'left',
+            align: (o.align === 'center' || o.align === 'right') ? o.align : 'left',
+            format: (o.format === 'card' || o.format === 'wallpaper') ? o.format : (noteIsMobile() ? 'wallpaper' : 'card'),
             font,
             fontKey: font,
             size,
             bg: /^#[0-9a-f]{6}$/i.test(String(o.bg || '')) ? String(o.bg) : NOTE_IMG_DEFAULTS.bg,
             ink: /^#[0-9a-f]{6}$/i.test(String(o.ink || '')) ? String(o.ink) : NOTE_IMG_DEFAULTS.ink,
-            width: Math.min(1600, Math.max(600, Math.round(Number(o.width) || NOTE_IMG_W))),
+            width: Math.min(1600, Math.max(400, Math.round(Number(o.width) || NOTE_IMG_W))),
             inkAuto: o.inkAuto !== false,
             design: NOTE_DESIGNS[o.design] ? o.design : NOTE_IMG_DEFAULTS.design,
             shape: NOTE_SHAPES[o.shape] ? o.shape : NOTE_IMG_DEFAULTS.shape,
@@ -4526,28 +4537,41 @@ render();
         const NOTE_FOOTER_TEXT = 'Nothing Reminder';
 
         let noteLogoPromise = null;
+        // Tries the 512 icon, then the 192 icon and the page's own <link rel="icon">.
+        // A failed load is never cached, so the real icon is picked up on the next export.
         function loadNoteLogo() {
           if (noteLogoPromise) return noteLogoPromise;
+          const toImage = src => new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+          });
+          const viaFetch = async url => {
+            // Read as a data URL so the canvas never becomes tainted (also works offline).
+            const res = await fetch(url, { cache: 'force-cache' });
+            if (!res.ok) return null;
+            const blob = await res.blob();
+            const dataUrl = await new Promise((ok, fail) => {
+              const fr = new FileReader();
+              fr.onload = () => ok(fr.result);
+              fr.onerror = fail;
+              fr.readAsDataURL(blob);
+            });
+            return toImage(dataUrl);
+          };
           noteLogoPromise = (async () => {
+            const urls = ['assets/icon-512.png', 'assets/icon-192.png'];
             try {
-              // Read as a data URL so the canvas never becomes tainted (also works offline).
-              const res = await fetch('assets/icon-512.png', { cache: 'force-cache' });
-              if (!res.ok) return null;
-              const blob = await res.blob();
-              const dataUrl = await new Promise((ok, fail) => {
-                const fr = new FileReader();
-                fr.onload = () => ok(fr.result);
-                fr.onerror = fail;
-                fr.readAsDataURL(blob);
-              });
-              return await new Promise(resolve => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = () => resolve(null);
-                img.src = dataUrl;
-              });
-            } catch (e) { return null; }
-          })();
+              const link = document.querySelector('link[rel~="icon"], link[rel="apple-touch-icon"]');
+              const href = link && link.getAttribute('href');
+              if (href && urls.indexOf(href) === -1) urls.push(href);
+            } catch (e) {}
+            for (const u of urls) {
+              try { const img = await viaFetch(u); if (img) return img; } catch (e) {}
+            }
+            return null;
+          })().then(img => { if (!img) noteLogoPromise = null; return img; });
           return noteLogoPromise;
         }
 
@@ -4686,8 +4710,25 @@ render();
         const NOTE_MM_COL = [0, 150, 128, 110, 96, 86, 78];
         const NOTE_MM_GAP = 18;
         const NOTE_MM_ROOT = 150;
-        function noteImageWidth(note) {
-          if (!note || note.kind !== 'mindmap' || !note.mindmap) return NOTE_IMG_W;
+        // Phone wallpaper: 9:19.5 portrait, rendered at 1080 x 2340 (2x). Mind maps always use the card.
+        const NOTE_WP_W = 540;
+        const NOTE_WP_RATIO = 19.5 / 9;
+        function noteImageIsWallpaper(note, opts) {
+          const isMM = !!(note && note.kind === 'mindmap' && note.mindmap);
+          return !isMM && !!opts && opts.format === 'wallpaper';
+        }
+        function noteImageMinHeight(W, wp) {
+          return Math.round(wp ? W * NOTE_WP_RATIO : W * 4 / 3);
+        }
+        function noteImageScale(W, H) {
+          const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+          let sc = Math.max(NOTE_IMG_SCALE, Math.min(2, dpr), 2);
+          while (sc > 1 && W * sc * H * sc > 14000000) sc -= 0.25;   // stay inside mobile canvas limits
+          return sc;
+        }
+
+        function noteImageWidth(note, opts) {
+          if (!note || note.kind !== 'mindmap' || !note.mindmap) return noteImageIsWallpaper(note, opts) ? NOTE_WP_W : NOTE_IMG_W;
           const tree = noteMindMapTree(note.mindmap);
           if (!tree) return NOTE_IMG_W;
           const levels = noteMindMapDepth(tree);
@@ -4717,7 +4758,7 @@ render();
           if (!tree) return y;
           opts = noteImgOpts(opts);
           const F = NOTE_IMG_FONTS[opts.font];
-          const center = opts.align === 'center';
+          const al = opts.align;
           const gapX = NOTE_MM_GAP, gapY = 9, sideGap = 16;
           const palette = noteDesignColors(opts);
           const multi = !!(NOTE_DESIGNS[opts.design] || {}).multi;
@@ -4728,8 +4769,8 @@ render();
           ctx.font = '700 ' + rootFS + 'px ' + F;
           const rootLines = wrapNoteImageText(ctx, tree.text, rootW - 24);
           const rootH = Math.max(44, rootLines.length * rootLineH + 16);
-          const rootX = PAD;
-          const rootRight = rootX + rootW;
+          let rootX = PAD;
+          let rootRight = rootX + rootW;
 
           const kids = tree.children;
           const levelsOf = (nodes, d) => {
@@ -4783,6 +4824,11 @@ render();
             n.x = left;
             if (n.children.length) setX(n.children, left + colW + gapX);
           });
+          // left / centre / right: move the whole map inside the card
+          const usedW = rootW + gapX + nLevels * colW + (nLevels - 1) * gapX;
+          const offX = al === 'center' ? Math.max(0, (contentW - usedW) / 2) : (al === 'right' ? Math.max(0, contentW - usedW) : 0);
+          rootX = PAD + offX;
+          rootRight = rootX + rootW;
           setX(kids, rootRight + gapX);
 
           if (!measureOnly) {
@@ -4831,8 +4877,8 @@ render();
               ctx.fillStyle = t.text;
               ctx.font = (n.depth === 1 ? '600 ' : '400 ') + fs + 'px ' + F;
               ctx.textBaseline = 'middle';
-              ctx.textAlign = center ? 'center' : 'left';
-              const tx = center ? n.x + n.width / 2 : n.x + padX;
+              ctx.textAlign = al;
+              const tx = al === 'center' ? n.x + n.width / 2 : (al === 'right' ? n.x + n.width - padX : n.x + padX);
               n.lines.forEach((ln, k) => ctx.fillText(ln, tx, n.cy + (k - (n.lines.length - 1) / 2) * lineH));
               ctx.textBaseline = 'top';
               ctx.textAlign = 'left';
@@ -4854,19 +4900,21 @@ render();
           const widths = [];
           for (let c = 0; c < cols; c++) {
             let w = 44;
-            rows.forEach(r => {
-              ctx.font = '400 ' + fs + 'px ' + F;
-              w = Math.max(w, ctx.measureText(r[c] || '').width + pad * 2);
+            rows.forEach((r, ri) => {
+              ctx.font = (ri === 0 ? '700 ' : '400 ') + fs + 'px ' + F;   // header is drawn bold
+              w = Math.max(w, ctx.measureText(r[c] || '').width + pad * 2 + 2);
             });
             widths.push(w);
           }
           const total = widths.reduce((a, b) => a + b, 0);
           const scale = total > contentW ? contentW / total : 1;
           const finalWidths = widths.map(w => w * scale);
-          const heights = rows.map(r => {
+          const tableW = finalWidths.reduce((a, b) => a + b, 0);
+          const startX = PAD + (opts.align === 'center' ? (contentW - tableW) / 2 : (opts.align === 'right' ? contentW - tableW : 0));
+          const heights = rows.map((r, ri) => {
             let lines = 1;
             for (let c = 0; c < cols; c++) {
-              ctx.font = '400 ' + fs + 'px ' + F;
+              ctx.font = (ri === 0 ? '700 ' : '400 ') + fs + 'px ' + F;
               lines = Math.max(lines, wrapNoteImageText(ctx, r[c] || '', finalWidths[c] - pad * 2).length);
             }
             return lines * lineH + pad * 2;
@@ -4874,7 +4922,7 @@ render();
           let rowY = y;
           rows.forEach((r, ri) => {
             const h = heights[ri];
-            let cellX = PAD;
+            let cellX = startX;
             for (let c = 0; c < cols; c++) {
               const w = finalWidths[c];
               if (!measureOnly) {
@@ -4886,7 +4934,10 @@ render();
                 ctx.font = (ri === 0 ? '700 ' : '400 ') + fs + 'px ' + F;
                 ctx.fillStyle = ri === 0 ? tTone.text : (tTone.dark ? opts.ink : '#2a2a2a');
                 const cellLines = wrapNoteImageText(ctx, r[c] || '', w - pad * 2);
-                cellLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, cellX + pad, rowY + pad + k * lineH); });
+                ctx.textBaseline = 'top';
+                ctx.textAlign = opts.align;
+                const cellTx = opts.align === 'center' ? cellX + w / 2 : (opts.align === 'right' ? cellX + w - pad : cellX + pad);
+                cellLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, cellTx, rowY + pad + k * lineH); });
               }
               cellX += w;
             }
@@ -4899,6 +4950,8 @@ render();
         // final Y (content height) is returned, so the canvas can be sized in one go.
         function drawNoteOnCanvas(ctx, note, fileImage, logoImage, totalHeight, measureOnly, opts) {
           opts = noteImgOpts(opts);
+          const wp = noteImageIsWallpaper(note, opts);
+          if (wp) opts = Object.assign({}, opts, { size: opts.size * 1.25 });   // bigger text reads better as a wallpaper
           const W = opts.width, PAD = NOTE_IMG_PAD, contentW = W - PAD * 2;
           const F = NOTE_IMG_FONTS[opts.font];
           const mainSize = 15 * opts.size;
@@ -4908,12 +4961,13 @@ render();
           const smallFont = '400 ' + smallSize + 'px ' + F;
           const ink = opts.ink;
           const muted = noteRgba(ink, .62);
-          const center = opts.align === 'center';
-          const alignX = center ? PAD + contentW / 2 : PAD;
-          ctx.textAlign = center ? 'center' : 'left';
+          const al = opts.align;
+          const center = al === 'center';
+          const alignX = center ? PAD + contentW / 2 : (al === 'right' ? PAD + contentW : PAD);
+          ctx.textAlign = al;
           ctx.textBaseline = 'top';
-          let y = PAD;
-          const minHeight = Math.round(W * 4 / 3); // 3:4 feed ratio
+          const minHeight = noteImageMinHeight(W, wp);
+          let y = wp ? Math.round(minHeight * 0.16) : PAD;   // wallpaper: keep clear of the status bar / clock area
           const finalHeight = totalHeight || Math.max(minHeight, y + PAD + 58);
 
           if (!measureOnly) {
@@ -4923,7 +4977,7 @@ render();
 
           const drawText = (text, font, color, lineH, gapAfter) => {
             ctx.font = font;
-            ctx.textAlign = center ? 'center' : 'left';
+            ctx.textAlign = al;
             const lines = wrapNoteImageText(ctx, text, contentW);
             if (!measureOnly) {
               ctx.fillStyle = color;
@@ -4956,23 +5010,37 @@ render();
                 items.forEach(it => {
                   const indent = 14 + it.level * 18;
                   ctx.font = mainFont;
+                  ctx.textBaseline = 'top';
                   const wrapped = wrapNoteImageText(ctx, it.text, contentW - indent - 26);
                   const widths = wrapped.map(ln => ctx.measureText(ln).width);
                   const maxW = widths.reduce((a, b) => Math.max(a, b), 0);
-                  const blockX = center
-                    ? PAD + indent + Math.max(0, (contentW - indent - 26 - maxW) / 2)
-                    : PAD + indent + 10;
+                  const dotR = 2.5 * Math.min(1.25, opts.size);
                   if (!measureOnly) {
+                    const dotY = y + bulletLineH / 2 - 2;
                     ctx.fillStyle = noteDesignColors(opts)[0];
                     ctx.beginPath();
-                    ctx.arc(blockX - 9, y + bulletLineH / 2 - 2, 2.5 * Math.min(1.25, opts.size), 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = ink;
-                    wrapped.forEach((ln, k) => {
-                      if (!ln) return;
-                      const x = center ? blockX + (maxW - widths[k]) / 2 : blockX;
-                      ctx.fillText(ln, x, y + k * bulletLineH);
-                    });
+                    if (al === 'right') {
+                      // text hugs the right edge, the dot sits after it
+                      const R = PAD + contentW - it.level * 18;
+                      ctx.arc(R - dotR - 1, dotY, dotR, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.fillStyle = ink;
+                      ctx.textAlign = 'right';
+                      wrapped.forEach((ln, k) => { if (ln) ctx.fillText(ln, R - 16, y + k * bulletLineH); });
+                    } else {
+                      const blockX = al === 'center'
+                        ? PAD + indent + Math.max(0, (contentW - indent - 26 - maxW) / 2)
+                        : PAD + indent + 10;
+                      ctx.arc(blockX - 9, dotY, dotR, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.fillStyle = ink;
+                      ctx.textAlign = 'left';   // x below is a left edge, never inherit "center"
+                      wrapped.forEach((ln, k) => {
+                        if (!ln) return;
+                        const x = al === 'center' ? blockX + (maxW - widths[k]) / 2 : blockX;
+                        ctx.fillText(ln, x, y + k * bulletLineH);
+                      });
+                    }
                   }
                   y += Math.max(1, wrapped.length) * bulletLineH + 2;
                 });
@@ -4997,7 +5065,8 @@ render();
               const ratio = Math.min(maxW / fileImage.width, maxH / fileImage.height, 1);
               const iw = Math.max(1, Math.round(fileImage.width * ratio));
               const ih = Math.max(1, Math.round(fileImage.height * ratio));
-              if (!measureOnly) ctx.drawImage(fileImage, center ? PAD + (contentW - iw) / 2 : PAD, y, iw, ih);
+              const imgX = center ? PAD + (contentW - iw) / 2 : (al === 'right' ? PAD + contentW - iw : PAD);
+              if (!measureOnly) ctx.drawImage(fileImage, imgX, y, iw, ih);
               y += ih + 10;
             } else if (note.file.name) {
               drawText('📎 ' + note.file.name, smallFont, muted, 18 * opts.size, 8);
@@ -5005,7 +5074,7 @@ render();
           }
 
           // footer: pinned to the bottom of the 3:4 card (or under the content when it is taller)
-          const footerY = finalHeight - 34;
+          const footerY = finalHeight - (wp ? 70 : 34);   // wallpaper: lifted above the gesture bar
           drawNoteFooter(ctx, logoImage, W, footerY, measureOnly, opts);
           return { contentEnd: y, height: finalHeight };
         }
@@ -5021,18 +5090,22 @@ render();
         }
 
         async function buildNoteImageBlob(note, opts) {
-          const W = noteImageWidth(note);
-          opts = Object.assign(noteImgOpts(opts), { width: W });
+          opts = noteImgOpts(opts);
+          const wp = noteImageIsWallpaper(note, opts);
+          const W = noteImageWidth(note, opts);
+          opts = Object.assign(opts, { width: W });
           const [img, logo] = await Promise.all([loadNoteImageFile(note), loadNoteLogo()]);
-          const minHeight = Math.round(W * 4 / 3);
+          const minHeight = noteImageMinHeight(W, wp);
           const probe = document.createElement('canvas').getContext('2d');
           const measured = drawNoteOnCanvas(probe, note, img, logo, 0, true, opts);
-          const totalHeight = Math.max(minHeight, measured.contentEnd + NOTE_IMG_PAD + 58);
-          const scale = NOTE_IMG_SCALE;
+          const totalHeight = Math.max(minHeight, measured.contentEnd + (wp ? 96 : NOTE_IMG_PAD + 58));
+          const scale = noteImageScale(W, totalHeight);
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(W * scale);
           canvas.height = Math.round(totalHeight * scale);
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.scale(scale, scale);
           drawNoteOnCanvas(ctx, note, img, logo, totalHeight, false, opts);
           return new Promise((resolve, reject) => {
@@ -5094,6 +5167,7 @@ render();
                   '<span class="nr-seg" role="group" aria-label="Text alignment">' +
                     '<button type="button" data-align="left" aria-pressed="true">Left</button>' +
                     '<button type="button" data-align="center" aria-pressed="false">Center</button>' +
+                    '<button type="button" data-align="right" aria-pressed="false">Right</button>' +
                   '</span>' +
                 '</div>' +
                 '<div class="nr-field"><label for="nrFont">Font</label>' +
@@ -5106,6 +5180,12 @@ render();
                 '</div>' +
                 '<div class="nr-field"><label for="nrSize">Text size</label>' +
                   '<span class="nr-field-row"><input id="nrSize" type="range" min="80" max="160" step="5" value="100"><span class="nr-size-val" id="nrSizeVal">100%</span></span>' +
+                '</div>' +
+                '<div class="nr-field nr-field-wide nr-note-only"><span>Format</span>' +
+                  '<span class="nr-seg" role="group" aria-label="Image format">' +
+                    '<button type="button" data-format="wallpaper" aria-pressed="false">Phone wallpaper</button>' +
+                    '<button type="button" data-format="card" aria-pressed="false">Card 3:4</button>' +
+                  '</span>' +
                 '</div>' +
                 '<div class="nr-field nr-field-wide"><span>Design</span>' +
                   '<span class="nr-swatches nr-designs" id="nrDesigns" role="group" aria-label="Design"></span>' +
@@ -5124,7 +5204,7 @@ render();
                   '<input id="nrInk" type="color" value="#242424">' +
                 '</div>' +
               '</div>' +
-              '<p class="nr-dialog-note">Tip: a dark background switches the text colour to light automatically.</p>' +
+              '<p class="nr-dialog-note">Tip: a dark background switches the text colour to light automatically. Phone wallpaper saves a 1080 × 2340 image with larger text and a clear top area (mind maps always use the card).</p>' +
               '<div class="nr-dialog-actions">' +
                 '<button type="button" class="secondary" id="nrShareCancel">Cancel</button>' +
                 '<button type="button" id="nrShareGo">Share image</button>' +
@@ -5169,6 +5249,11 @@ render();
             syncNoteShareControls();
             scheduleNotePreview();
           });
+          backdrop.querySelectorAll('[data-format]').forEach(b => b.addEventListener('click', () => {
+            saveNoteImgStyle({ format: b.dataset.format });
+            syncNoteShareControls();
+            scheduleNotePreview();
+          }));
           backdrop.querySelector('#nrShape').addEventListener('change', e => { saveNoteImgStyle({ shape: e.target.value }); scheduleNotePreview(); });
           backdrop.querySelector('#nrLine').addEventListener('change', e => { saveNoteImgStyle({ line: e.target.value }); scheduleNotePreview(); });
 
@@ -5233,6 +5318,8 @@ render();
           backdrop.querySelectorAll('[data-design]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.design === style.design)));
           const isMM = !!(notePreviewNote && notePreviewNote.kind === 'mindmap');
           backdrop.querySelectorAll('.nr-mm-only').forEach(el => { el.style.display = isMM ? '' : 'none'; });
+          backdrop.querySelectorAll('.nr-note-only').forEach(el => { el.style.display = isMM ? 'none' : ''; });
+          backdrop.querySelectorAll('[data-format]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.format === style.format)));
           backdrop.querySelector('#nrSize').value = String(Math.round(style.size * 100));
           backdrop.querySelector('#nrSizeVal').textContent = Math.round(style.size * 100) + '%';
           backdrop.querySelector('#nrBg').value = style.bg;
@@ -5243,12 +5330,14 @@ render();
         function renderNoteSharePreview() {
           const canvas = document.getElementById('nrSharePreview');
           if (!canvas || !notePreviewNote) return;
-          const W = noteImageWidth(notePreviewNote);
-          const opts = Object.assign(noteImgOpts(getNoteImgStyle()), { width: W });
+          const baseOpts = noteImgOpts(getNoteImgStyle());
+          const wp = noteImageIsWallpaper(notePreviewNote, baseOpts);
+          const W = noteImageWidth(notePreviewNote, baseOpts);
+          const opts = Object.assign(baseOpts, { width: W });
           const probe = canvas.getContext('2d');
           const measured = drawNoteOnCanvas(probe, notePreviewNote, notePreviewImg, notePreviewLogo, 0, true, opts);
-          const minHeight = Math.round(W * 4 / 3);
-          const totalHeight = Math.max(minHeight, measured.contentEnd + NOTE_IMG_PAD + 58);
+          const minHeight = noteImageMinHeight(W, wp);
+          const totalHeight = Math.max(minHeight, measured.contentEnd + (wp ? 96 : NOTE_IMG_PAD + 58));
           const k = Math.min(0.42, 1700 / totalHeight);
           canvas.width = Math.max(1, Math.round(W * k));
           canvas.height = Math.max(1, Math.round(totalHeight * k));

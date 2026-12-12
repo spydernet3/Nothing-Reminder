@@ -474,6 +474,30 @@
       padding: 2px 0;
     }
 
+    /* Move up / down controls on each progress step (SVG chevrons, both themes) */
+    .pt-step .icon-move {
+      margin-left: 0;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      color: inherit;
+      opacity: .9;
+    }
+    .pt-step .icon-move svg { display: block; pointer-events: none; }
+    .pt-step .icon-move:disabled { opacity: .3; cursor: default; }
+    .pt-step .icon-move:not(:disabled):hover { background: rgba(128, 128, 128, .18); }
+
+    .pt-move-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-right: 2px;
+    }
+
     /* Progress step input card */
     .pt-form {
       width: 100%;
@@ -6460,11 +6484,24 @@ render();
 
                         const btns = document.createElement('div');
                         btns.style.display = 'flex'; btns.style.alignItems = 'center';
+                        const moveGroup = document.createElement('div');
+                        moveGroup.className = 'pt-move-group';
+                        const up = document.createElement('button'); up.className = 'icon-small icon-move';
+                        up.appendChild(moveArrow(-1));
+                        up.title = 'Move step up'; up.setAttribute('aria-label', 'Move step up');
+                        up.disabled = si === 0;
+                        up.addEventListener('click', () => moveProgressStep(pi, si, -1));
+                        const down = document.createElement('button'); down.className = 'icon-small icon-move';
+                        down.appendChild(moveArrow(1));
+                        down.title = 'Move step down'; down.setAttribute('aria-label', 'Move step down');
+                        down.disabled = si === p.steps.length - 1;
+                        down.addEventListener('click', () => moveProgressStep(pi, si, 1));
+                        moveGroup.append(up, down);
                         const eb = document.createElement('button'); eb.className = 'icon-small'; eb.textContent = '✏️'; eb.title = 'Edit step';
                         eb.addEventListener('click', () => openStepForm(holder, pi, si));
                         const db = document.createElement('button'); db.className = 'icon-small'; db.textContent = '🗑️'; db.title = 'Delete step';
                         db.addEventListener('click', () => deleteProgressStep(pi, si));
-                        btns.append(eb, db);
+                        btns.append(moveGroup, eb, db);
                         row.append(body, btns);
                         stepEl.appendChild(row);
                         line.appendChild(stepEl);
@@ -6559,6 +6596,36 @@ render();
 
                 function deleteProgress(i){
                   moveToTrash('progress', appData.progress[i], i);
+                }
+
+                // Chevron icon for the move up / down buttons (inherits the theme colour)
+                function moveArrow(dir){
+                  const ns = 'http://www.w3.org/2000/svg';
+                  const svg = document.createElementNS(ns, 'svg');
+                  svg.setAttribute('viewBox', '0 0 24 24');
+                  svg.setAttribute('width', '16');
+                  svg.setAttribute('height', '16');
+                  svg.setAttribute('aria-hidden', 'true');
+                  svg.setAttribute('focusable', 'false');
+                  const path = document.createElementNS(ns, 'path');
+                  path.setAttribute('d', dir < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7');
+                  path.setAttribute('fill', 'none');
+                  path.setAttribute('stroke', 'currentColor');
+                  path.setAttribute('stroke-width', '2.5');
+                  path.setAttribute('stroke-linecap', 'round');
+                  path.setAttribute('stroke-linejoin', 'round');
+                  svg.appendChild(path);
+                  return svg;
+                }
+
+                function moveProgressStep(pi, si, dir){
+                  const p = appData.progress[pi];
+                  if (!p || !Array.isArray(p.steps)) return;
+                  const to = si + dir;
+                  if (to < 0 || to >= p.steps.length) return;
+                  const moved = p.steps.splice(si, 1)[0];
+                  p.steps.splice(to, 0, moved);
+                  saveAll(); renderProgress();
                 }
 
                 function deleteProgressStep(pi, si){

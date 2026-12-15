@@ -3527,6 +3527,7 @@ render();
     const NR_FILES_DB = 'NothingReminderFiles', NR_FILES_STORE = 'files';
     const nrFileUrlToFid = new Map();   // blob: url -> stored file id
     const nrFilePending  = new Map();   // blob: url -> Blob/File not stored yet
+    let nrMigBudget = 64 * 1024 * 1024, nrMigrating = false;   // old data is moved over in growing steps, each step is saved
     let nrHydrateFailed = false;        // true -> never delete stored files this session
 
     function nrOpenFilesDB() {
@@ -3550,7 +3551,7 @@ render();
     function nrIsPlain(v) { return v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype; }
 
     // older data: base64 strings -> blob: urls (one file at a time so the UI never stalls)
-    async function nrConvertInline(root) {
+    async function nrConvertInline(root, budget) {
       const slots = [];
       const walk = v => {
         if (Array.isArray(v)) { v.forEach(walk); return; }
@@ -3563,9 +3564,13 @@ render();
         }
       };
       walk(root);
-      for (const [h, k] of slots) {
+      let used = 0;
+      for (let i = 0; i < slots.length; i++) {
+        const [h, k] = slots[i];
         const str = h[k];
         if (typeof str !== 'string' || !str.startsWith('data:')) continue;
+        if (budget && used >= budget) return true;     // rest is converted in the next pass (progress is saved in between)
+        used += str.length;
         try {
           const blob = await (await fetch(str)).blob();
           const u = URL.createObjectURL(blob);
@@ -3574,6 +3579,7 @@ render();
         } catch (e) { /* keep the inline copy; it is still saved as before */ }
         await nrTick();
       }
+      return false;
     }
 
     // light copy of appData for saving: file payloads replaced by "idbfile:<id>" markers
@@ -4038,7 +4044,7 @@ render();
            try { await nrHydrate(raw); } catch (e) { nrHydrateFailed = true; console.warn('Attachment load failed:', e); }
            applyLoadedData(raw);
            // one-time move of old base64 attachments into the file store (in the background)
-           if (nrHasInline(appData)) setTimeout(() => { saveAll(); }, 1500);
+           if (nrHasInline(appData)) setTimeout(() => { if (typeof nrToast === 'function') nrToast('Optimizing attachments… keep the app open for a moment'); saveAll(); }, 1500);
          } catch (e) {
            console.warn('IndexedDB unavailable, using localStorage fallback:', e);
            storageMode = 'local';
@@ -4076,7 +4082,7 @@ render();
         async function saveAllNow() {
           try {
             if (storageMode === 'indexeddb') {
-              await nrConvertInline(appData);
+              const moreInline = await nrConvertInline(appData, nrMigBudget);
               const ctx = { blobs: [], maps: [], refs: new Set() };
               const light = nrLighten(appData, ctx);
               if (ctx.blobs.length) await nrPutBlobs(ctx.blobs);
@@ -4090,6 +4096,8 @@ render();
                 tx.onabort    = () => { try { db.close(); } catch (e) {} reject(tx.error); };
               });
               try { await nrGcFiles(ctx.refs); } catch (e) { console.warn('File cleanup skipped:', e); }
+              if (moreInline) { nrMigBudget *= 2; nrMigrating = true; _nrAgain = true; }
+              else if (nrMigrating) { nrMigrating = false; nrMigBudget = 64 * 1024 * 1024; if (typeof nrToast === 'function') nrToast('Attachments optimized ✓'); }
             } else {
               localStorage.setItem('nothingReminderFallback', JSON.stringify(await nrInline(appData)));
             }

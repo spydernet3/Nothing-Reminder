@@ -3519,6 +3519,201 @@ render();
       });
     }
 
+    // ================= Attachment store (freeze fix) =================
+    // Attached files / profile photo used to live inside appData as huge base64 text, so every
+    // save cloned and rewrote ALL of them. Now each file is kept as a Blob in its own small
+    // IndexedDB ("NothingReminderFiles") and appData only holds a short "idbfile:<id>" marker.
+    // In memory file.data is a blob: URL, so every <img>/<audio>/<video>/<a> keeps working as before.
+    const NR_FILES_DB = 'NothingReminderFiles', NR_FILES_STORE = 'files';
+    const nrFileUrlToFid = new Map();   // blob: url -> stored file id
+    const nrFilePending  = new Map();   // blob: url -> Blob/File not stored yet
+    let nrHydrateFailed = false;        // true -> never delete stored files this session
+
+    function nrOpenFilesDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(NR_FILES_DB, 1);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(NR_FILES_STORE)) d.createObjectStore(NR_FILES_STORE);
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+    function nrNewFid() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+    function nrTick() { return new Promise(r => setTimeout(r, 0)); }
+    function nrMakeFileUrl(file) {                       // used when the user attaches a file
+      const u = URL.createObjectURL(file);
+      nrFilePending.set(u, file);
+      return u;
+    }
+    function nrIsPlain(v) { return v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype; }
+
+    // older data: base64 strings -> blob: urls (one file at a time so the UI never stalls)
+    async function nrConvertInline(root) {
+      const slots = [];
+      const walk = v => {
+        if (Array.isArray(v)) { v.forEach(walk); return; }
+        if (!nrIsPlain(v)) return;
+        for (const k of Object.keys(v)) {
+          const x = v[k];
+          if (typeof x === 'string') {
+            if (x.length > 2048 && x.startsWith('data:') && ((k === 'data' && typeof v.name === 'string') || k === 'profilePhoto')) slots.push([v, k]);
+          } else walk(x);
+        }
+      };
+      walk(root);
+      for (const [h, k] of slots) {
+        const str = h[k];
+        if (typeof str !== 'string' || !str.startsWith('data:')) continue;
+        try {
+          const blob = await (await fetch(str)).blob();
+          const u = URL.createObjectURL(blob);
+          nrFilePending.set(u, blob);
+          if (h[k] === str) h[k] = u;
+        } catch (e) { /* keep the inline copy; it is still saved as before */ }
+        await nrTick();
+      }
+    }
+
+    // light copy of appData for saving: file payloads replaced by "idbfile:<id>" markers
+    function nrExternalize(holder, key, ctx) {
+      const s = holder[key];
+      if (typeof s !== 'string') return s;
+      if (s.startsWith('idbfile:')) { ctx.refs.add(s.slice(8)); return s; }
+      if (!s.startsWith('blob:')) return s;
+      let fid = nrFileUrlToFid.get(s);
+      if (!fid) {
+        const b = nrFilePending.get(s);
+        if (!b) return s;
+        fid = nrNewFid();
+        ctx.blobs.push([fid, b]);
+        ctx.maps.push([s, fid]);
+      }
+      ctx.refs.add(fid);
+      return 'idbfile:' + fid;
+    }
+    function nrLighten(v, ctx) {
+      if (Array.isArray(v)) return v.map(x => nrLighten(x, ctx));
+      if (nrIsPlain(v)) {
+        const out = {};
+        for (const k of Object.keys(v)) {
+          if (k === 'data' && typeof v.name === 'string' && typeof v.data === 'string') out[k] = nrExternalize(v, k, ctx);
+          else if (k === 'profilePhoto' && typeof v[k] === 'string') out[k] = nrExternalize(v, k, ctx);
+          else out[k] = nrLighten(v[k], ctx);
+        }
+        return out;
+      }
+      return v;
+    }
+    async function nrPutBlobs(list) {
+      const d = await nrOpenFilesDB();
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = d.transaction(NR_FILES_STORE, 'readwrite');
+          const st = tx.objectStore(NR_FILES_STORE);
+          list.forEach(([fid, b]) => st.put(b, fid));
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('files write aborted'));
+        });
+      } finally { try { d.close(); } catch (e) {} }
+    }
+    async function nrGcFiles(refs) {                     // delete stored files nothing refers to any more
+      if (nrHydrateFailed) return;
+      const d = await nrOpenFilesDB();
+      try {
+        const keys = await new Promise((resolve, reject) => {
+          const r = d.transaction(NR_FILES_STORE, 'readonly').objectStore(NR_FILES_STORE).getAllKeys();
+          r.onsuccess = () => resolve(r.result || []);
+          r.onerror = () => reject(r.error);
+        });
+        const dead = keys.filter(k => !refs.has(k));
+        if (!dead.length) return;
+        await new Promise((resolve, reject) => {
+          const tx = d.transaction(NR_FILES_STORE, 'readwrite');
+          dead.forEach(k => tx.objectStore(NR_FILES_STORE).delete(k));
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+      } finally { try { d.close(); } catch (e) {} }
+    }
+    // loading: "idbfile:<id>" markers -> blob: urls (mutates the freshly loaded record)
+    async function nrHydrate(raw) {
+      if (!raw || typeof raw !== 'object') return;
+      const slots = [];
+      const walk = v => {
+        if (Array.isArray(v)) { v.forEach((x, i) => { if (typeof x === 'string' && x.startsWith('idbfile:')) slots.push([v, i, x.slice(8)]); else walk(x); }); return; }
+        if (!nrIsPlain(v)) return;
+        for (const k of Object.keys(v)) {
+          const x = v[k];
+          if (typeof x === 'string') { if (x.startsWith('idbfile:')) slots.push([v, k, x.slice(8)]); }
+          else walk(x);
+        }
+      };
+      walk(raw);
+      if (!slots.length) return;
+      let d;
+      try { d = await nrOpenFilesDB(); } catch (e) { nrHydrateFailed = true; return; }
+      try {
+        const blobs = new Map();
+        await new Promise(resolve => {
+          const tx = d.transaction(NR_FILES_STORE, 'readonly');
+          const st = tx.objectStore(NR_FILES_STORE);
+          const ids = [...new Set(slots.map(x => x[2]))];
+          ids.forEach(id => { const r = st.get(id); r.onsuccess = () => { if (r.result) blobs.set(id, r.result); }; });
+          tx.oncomplete = resolve; tx.onerror = resolve; tx.onabort = resolve;
+        });
+        const urls = new Map();
+        slots.forEach(([h, k, id]) => {
+          const b = blobs.get(id);
+          if (!b) { nrHydrateFailed = true; return; }   // keep the marker so nothing is lost
+          let u = urls.get(id);
+          if (!u) { u = URL.createObjectURL(b); urls.set(id, u); nrFileUrlToFid.set(u, id); }
+          h[k] = u;
+        });
+      } finally { try { d.close(); } catch (e) {} }
+    }
+    function nrHasInline(root) {
+      let found = false;
+      const walk = v => {
+        if (found) return;
+        if (Array.isArray(v)) { v.forEach(walk); return; }
+        if (!nrIsPlain(v)) return;
+        for (const k of Object.keys(v)) {
+          const x = v[k];
+          if (typeof x === 'string') { if (x.length > 2048 && x.startsWith('data:') && ((k === 'data' && typeof v.name === 'string') || k === 'profilePhoto')) { found = true; return; } }
+          else walk(x);
+        }
+      };
+      walk(root);
+      return found;
+    }
+    // portable copy (blob: urls -> data: urls) for backup export and the localStorage fallback
+    async function nrInline(root) {
+      const jobs = [];
+      const toData = u => fetch(u).then(r => r.blob()).then(b => new Promise((res, rej) => {
+        const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b);
+      }));
+      const walk = v => {
+        if (Array.isArray(v)) return v.map(walk);
+        if (nrIsPlain(v)) {
+          const o = {};
+          for (const k of Object.keys(v)) {
+            const x = v[k];
+            if (typeof x === 'string' && x.startsWith('blob:')) { o[k] = x; jobs.push(toData(x).then(d => { o[k] = d; }, () => {})); }
+            else o[k] = walk(x);
+          }
+          return o;
+        }
+        return v;
+      };
+      const out = walk(root);
+      await Promise.all(jobs);
+      return out;
+    }
+
     // <!-- NOTIFICATION FIX 1: ONE service worker only -->
     // firebase-messaging-sw.js imports service-worker.js, so it handles both FCM and
     // the app notifications. Registering two different scripts on the same scope made
@@ -3840,7 +4035,10 @@ render();
              tx.onabort    = () => resolve(null);
              tx.onerror    = () => resolve(null);
            });
+           try { await nrHydrate(raw); } catch (e) { nrHydrateFailed = true; console.warn('Attachment load failed:', e); }
            applyLoadedData(raw);
+           // one-time move of old base64 attachments into the file store (in the background)
+           if (nrHasInline(appData)) setTimeout(() => { saveAll(); }, 1500);
          } catch (e) {
            console.warn('IndexedDB unavailable, using localStorage fallback:', e);
            storageMode = 'local';
@@ -3865,19 +4063,35 @@ render();
         // <!-- NOTIFICATION FIX 3: async save + notification refresh -->
         // Saves to IndexedDB, with a localStorage fallback for browsers where
         // IndexedDB is blocked/unavailable (private mode, strict settings).
-        async function saveAll() {
+        // Saves are queued: many quick changes become one write instead of a pile of full copies.
+        let _nrSaving = null, _nrAgain = false;
+        function saveAll() {
+          if (_nrSaving) { _nrAgain = true; return _nrSaving; }
+          _nrSaving = (async () => {
+            try { do { _nrAgain = false; await saveAllNow(); } while (_nrAgain); }
+            finally { _nrSaving = null; }
+          })();
+          return _nrSaving;
+        }
+        async function saveAllNow() {
           try {
             if (storageMode === 'indexeddb') {
+              await nrConvertInline(appData);
+              const ctx = { blobs: [], maps: [], refs: new Set() };
+              const light = nrLighten(appData, ctx);
+              if (ctx.blobs.length) await nrPutBlobs(ctx.blobs);
+              ctx.maps.forEach(([u, fid]) => { nrFileUrlToFid.set(u, fid); nrFilePending.delete(u); });
               const db = await openDB();
               const tx = db.transaction(STORE_NAME, "readwrite");
-              tx.objectStore(STORE_NAME).put(structuredClone(appData), "main");
+              tx.objectStore(STORE_NAME).put(light, "main");
               await new Promise((resolve, reject) => {
                 tx.oncomplete = () => { try { db.close(); } catch (e) {} resolve(); };
                 tx.onerror    = () => { try { db.close(); } catch (e) {} reject(tx.error); };
                 tx.onabort    = () => { try { db.close(); } catch (e) {} reject(tx.error); };
               });
+              try { await nrGcFiles(ctx.refs); } catch (e) { console.warn('File cleanup skipped:', e); }
             } else {
-              localStorage.setItem('nothingReminderFallback', JSON.stringify(appData));
+              localStorage.setItem('nothingReminderFallback', JSON.stringify(await nrInline(appData)));
             }
             if (typeof updateStorageUsage === "function") updateStorageUsage();
             setTimeout(() => triggerNotifications(), 200);
@@ -3885,7 +4099,7 @@ render();
             console.warn("IndexedDB save failed, switching to localStorage fallback:", e);
             storageMode = 'local';
             try {
-              localStorage.setItem('nothingReminderFallback', JSON.stringify(appData));
+              localStorage.setItem('nothingReminderFallback', JSON.stringify(await nrInline(appData)));
               if (typeof updateStorageUsage === "function") updateStorageUsage();
             } catch (e2) {
               console.error("localStorage fallback also failed — data cannot be persisted:", e2);
@@ -3923,7 +4137,7 @@ render();
         }
         window.updateLastBackupText = updateLastBackupText;
 
-        function exportAllData() {
+        async function exportAllData() {
           try {
             const ls = {};
             for (let i = 0; i < localStorage.length; i++) {
@@ -3935,7 +4149,7 @@ render();
               app: BACKUP_APP,
               version: '13.9.1',
               exportedAt: new Date().toISOString(),
-              appData: structuredClone(appData),
+              appData: await nrInline(appData),
               localStorage: ls
             };
             const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
@@ -5510,7 +5724,7 @@ render();
               // 📷 --- Image Support ---
               if(note.file.type.includes('image')){
                 fileEl=document.createElement('img');
-                fileEl.src=note.file.data;
+                fileEl.src=note.file.data; fileEl.loading='lazy'; fileEl.decoding='async';
                 fileEl.style.maxWidth='200px';
                 fileEl.style.display='block';
                 fileEl.style.marginTop='5px';
@@ -6170,20 +6384,12 @@ render();
           }
 
           if(file){
-            const reader = new FileReader();
-            reader.onload = function(e){
-              noteObj.file = {
-                name: file.name,
-                type: file.type,
-                data: e.target.result
-              };
-              finalizeSave(noteObj);
+            noteObj.file = {
+              name: file.name,
+              type: file.type,
+              data: nrMakeFileUrl(file)
             };
-            reader.onerror = function() {
-              console.error('Error reading file. Please try again.');
-              fileInput.value = '';
-            };
-            reader.readAsDataURL(file);
+            finalizeSave(noteObj);
           } else {
             finalizeSave(noteObj);
           }
@@ -6448,7 +6654,7 @@ render();
                   let fileEl;
                   if (ft.includes('image')) {
                     fileEl = document.createElement('img');
-                    fileEl.src = it.file.data; fileEl.style.cssText = 'max-width:200px;display:block;margin-top:5px;';
+                    fileEl.src = it.file.data; fileEl.loading = 'lazy'; fileEl.decoding = 'async'; fileEl.style.cssText = 'max-width:200px;display:block;margin-top:5px;';
                   } else if (ft.includes('audio')) {
                     fileEl = document.createElement('audio'); fileEl.controls = true; fileEl.src = it.file.data;
                   } else if (ft.includes('video')) {
@@ -6923,13 +7129,10 @@ render();
         profilePhotoInput.addEventListener('change',(e)=>{
           const file=e.target.files[0];
           if(file){
-            const reader=new FileReader();
-            reader.onload=function(ev){
-              appData.profilePhoto=ev.target.result;
-              byId('profilePhoto').src=ev.target.result;
-              saveAll();
-            };
-            reader.readAsDataURL(file);
+            const u=nrMakeFileUrl(file);
+            appData.profilePhoto=u;
+            byId('profilePhoto').src=u;
+            saveAll();
           }
         });
 
@@ -7727,7 +7930,7 @@ render();
                   let el;
                   if (type.includes('image')) {
                     el = document.createElement('img');
-                    el.src = file.data;
+                    el.src = file.data; el.loading = 'lazy'; el.decoding = 'async';
                     el.style.maxWidth = '200px';
                     el.style.display = 'block';
                     el.style.marginTop = '5px';
@@ -8061,10 +8264,7 @@ render();
                     };
 
                     if (file) {
-                      const reader = new FileReader();
-                      reader.onload = e => finish({ name: file.name, type: file.type, data: e.target.result });
-                      reader.onerror = () => { console.error('Error reading file. Please try again.'); fi.value = ''; };
-                      reader.readAsDataURL(file);
+                      finish({ name: file.name, type: file.type, data: nrMakeFileUrl(file) });
                     } else {
                       finish(keepOld ? existing.file : null);
                     }
@@ -12343,8 +12543,16 @@ render();
         });
       }
       let obs = null;
+      const trPend = new Set(); let trRaf = 0;
+      function trFlush() {
+        trRaf = 0;
+        const items = [...trPend]; trPend.clear();
+        if (!map) return;
+        for (const nd of items) { if (nd.isConnected) walk(nd, translateNode); }
+      }
       function applyLang() {
         if (obs) obs.disconnect();
+        trPend.clear();
         revertAll();
         const code = effective();
         root.setAttribute('lang', code);
@@ -12353,9 +12561,10 @@ render();
           walk(document.body, translateNode);
           obs = new MutationObserver(muts => {
             for (const mu of muts) {
-              if (mu.type === 'characterData') translateNode(mu.target);
-              else mu.addedNodes.forEach(nd => walk(nd, translateNode));
+              if (mu.type === 'characterData') trPend.add(mu.target);
+              else mu.addedNodes.forEach(nd => trPend.add(nd));
             }
+            if (!trRaf) trRaf = requestAnimationFrame(trFlush);   // translate once per frame, not once per mutation
           });
           obs.observe(document.body, { childList: true, subtree: true, characterData: true });
         }

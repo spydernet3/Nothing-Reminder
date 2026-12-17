@@ -3522,6 +3522,14 @@ render();
       });
     }
 
+    // Cached number formatters. Number.toLocaleString('en-IN', ...) creates a new formatter on every call,
+    // which made big lists (budget, piggy bank, calories, price history) slow to draw.
+    const nrNF2  = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+    const nrNF0  = new Intl.NumberFormat('en-IN');
+    function nrMoney2(n) { return nrNF2.format(Number(n) || 0); }
+    // lets the browser paint (toast / button state) before a long job starts, so the screen never looks frozen
+    const nrPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
+
     // ================= Attachment store (freeze fix) =================
     // Attached files / profile photo used to live inside appData as huge base64 text, so every
     // save cloned and rewrote ALL of them. Now each file is kept as a Blob in its own small
@@ -5436,6 +5444,7 @@ render();
           const wanted = scale;
           // if the phone cannot make a canvas this big, step down until it can
           for (let attempt = 0; attempt < 7; attempt++) {
+            await nrPaint();
             const res = await renderNoteBlobAt(note, img, logo, totalHeight, W, scale, opts);
             if (res) {
               buildNoteImageBlob.lastInfo = { w: res.size.w, h: res.size.h, reduced: scale < wanted * 0.98, quality: opts.quality };
@@ -5456,7 +5465,8 @@ render();
           if (!note) return;
           try {
             const qn = (NOTE_QUALITY[noteImgOpts(opts).quality] || {}).name || '';
-            if (/4K|8K/.test(qn)) nrToast('Creating ' + qn.split(' ')[0] + ' image…');
+            if (/4K|8K|2K/.test(qn)) nrToast('Creating ' + qn.split(' ')[0] + ' image… please wait');
+            await nrPaint();
             const blob = await buildNoteImageBlob(note, opts);
             const info = buildNoteImageBlob.lastInfo || {};
             if (info.reduced) nrToast('Your phone could not make ' + qn.split(' ')[0] + ', saved ' + info.w + ' × ' + info.h + ' instead.');
@@ -6150,7 +6160,7 @@ render();
          const BUDGET_COLORS = ['#4caf50', '#2196f3', '#ff9800', '#e91e63', '#9c27b0', '#00bcd4', '#ffc107', '#795548'];
          const budgetEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g,
            c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-         const budgetMoney = n => '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+         const budgetMoney = n => '₹' + nrMoney2(n);
 
          function budgetSlices(b) {
            const exps = Array.isArray(b.expenses) ? b.expenses : [];
@@ -6804,7 +6814,7 @@ render();
               title.style.fontWeight = '600';
 
               // Piggy Bank items are shown in the same layout as the Piggy Bank history
-              const money = n => '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+              const money = n => '₹' + nrMoney2(n);
               const entryLine = e => {
                 const stepEl = document.createElement('div');
                 stepEl.className = 'pt-step';
@@ -8470,7 +8480,7 @@ render();
                   const d = new Date();
                   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
                 }
-                function bbMoney(n){ return '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+                function bbMoney(n){ return '₹' + nrMoney2(n); }
                 function bbEnsure(){
                   if (!Array.isArray(appData.piggyBank)) appData.piggyBank = [];
                   appData.piggyBank.forEach(b => {
@@ -9310,9 +9320,9 @@ render();
                   if (k === calShift(t, 1)) return 'Tomorrow';
                   return '';
                 }
-                function calFmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+                function calFmt(n) { return nrNF0.format(Math.round(Number(n) || 0)); }
                 function calQty(n) { return String(Math.round((Number(n) || 0) * 100) / 100); }
-                function calSigned(n) { const r = Math.round(n); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-IN'); }
+                function calSigned(n) { const r = Math.round(n); return (r > 0 ? '+' : r < 0 ? '−' : '') + nrNF0.format(Math.abs(r)); }
                 function calKg(n) { return (Math.round(n * 100) / 100).toFixed(2); }
                 function calGoal() { const g = Number(appData.calorieGoal); return g > 0 ? g : 2000; }
                 function calNewId() { return 'cl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -10508,7 +10518,7 @@ render();
                 "Pune","Mumbai","Hyderabad"
               ];
 
-              const fmt = v => (v == null || isNaN(v)) ? "—" : "₹ " + Math.round(Number(v)).toLocaleString("en-IN");
+              const fmt = v => (v == null || isNaN(v)) ? "—" : "₹ " + nrNF0.format(Math.round(Number(v)));
               const todayKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
               const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
 

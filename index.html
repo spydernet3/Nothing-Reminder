@@ -1870,6 +1870,9 @@
     .nr-swatches button { width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(0, 0, 0, .18); }
     .nr-swatches button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
     .nr-field-wide { grid-column: 1 / -1; }
+    .nr-swatches.nr-bgstyles button { width: auto; height: auto; padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; color: inherit; background: transparent; border: 1px solid var(--line, #cccccc); }
+    .nr-swatches.nr-bgstyles button[aria-pressed="true"] { background: var(--accent); color: #ffffff; border-color: transparent; outline: 0; }
+    .nr-swatches.nr-themes button { width: 38px; height: 38px; border-radius: 10px; }
     .nr-swatches.nr-designs button { width: auto; height: auto; padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); border: 2px solid transparent; }
     .nr-dialog-note { margin: 10px 0 0; font-size: 11.5px; opacity: .72; }
     .nr-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
@@ -4652,7 +4655,33 @@ render();
           mono: '"Cascadia Mono", Consolas, "Courier New", monospace'
         };
         const NOTE_IMG_SWATCHES = ['#ffffff', '#f6efe3', '#e8f5e9', '#e3f2fd', '#fce4ec', '#1a1a1a', '#14532d', '#312e81'];
-        const NOTE_IMG_DEFAULTS = { align: 'left', font: 'system', size: 1, bg: '#ffffff', ink: '#242424', inkAuto: true, design: 'green', shape: 'round', line: 'curve' };
+        const NOTE_IMG_DEFAULTS = { align: 'left', font: 'system', size: 1, bg: '#ffffff', bg2: '#dbeafe', bgStyle: 'solid', quality: '4k', ink: '#242424', inkAuto: true, design: 'green', shape: 'round', line: 'curve' };
+        // Background designs: the first colour is the base, the second colour is the gradient / glow / fade colour.
+        const NOTE_BG_STYLES = {
+          solid: 'Solid', linear: 'Gradient', diagonal: 'Diagonal', radial: 'Radial glow',
+          fade: 'Fade out ↓', fadeup: 'Fade out ↑', aurora: 'Aurora', mesh: 'Mesh', vignette: 'Vignette'
+        };
+        const NOTE_BG_THEMES = [
+          { name: 'Peach fade',  style: 'fade',     bg: '#ffffff', bg2: '#ffc9a8' },
+          { name: 'Mint fade',   style: 'fade',     bg: '#ffffff', bg2: '#86efac' },
+          { name: 'Sky fade',    style: 'fadeup',   bg: '#ffffff', bg2: '#7dd3fc' },
+          { name: 'Lavender',    style: 'linear',   bg: '#ede9fe', bg2: '#c4b5fd' },
+          { name: 'Sunset',      style: 'diagonal', bg: '#f97316', bg2: '#be185d' },
+          { name: 'Ocean',       style: 'diagonal', bg: '#0ea5e9', bg2: '#1e3a8a' },
+          { name: 'Forest',      style: 'linear',   bg: '#166534', bg2: '#052e16' },
+          { name: 'Midnight',    style: 'radial',   bg: '#0b1020', bg2: '#3730a3' },
+          { name: 'Aurora',      style: 'aurora',   bg: '#0f172a', bg2: '#22d3ee' },
+          { name: 'Rose mesh',   style: 'mesh',     bg: '#fff1f2', bg2: '#fb7185' },
+          { name: 'Gold glow',   style: 'radial',   bg: '#1a1a1a', bg2: '#d97706' },
+          { name: 'Spotlight',   style: 'vignette', bg: '#f1f5f9', bg2: '#ffffff' }
+        ];
+        // Export resolution = length of the longer side of the saved picture.
+        const NOTE_QUALITY = {
+          standard: { name: 'Standard (1080p)', long: 0 },
+          hd:       { name: 'HD · 2K',          long: 2560 },
+          '4k':     { name: '4K · Ultra HD',    long: 3840 },
+          '8k':     { name: '8K · Maximum',     long: 7680 }
+        };
         // Export designs: the colour scheme of the mind map boxes, lines, tables and bullets.
         const NOTE_DESIGNS = {
           green:   { name: 'Green',   colors: ['#4caf50'] },
@@ -4684,13 +4713,16 @@ render();
           let size = Number(o.size);
           if (!isFinite(size)) size = 1;
           size = Math.max(0.8, Math.min(2, size));
-          return {
+          const out = {
             align: (o.align === 'center' || o.align === 'right') ? o.align : 'left',
             format: (o.format === 'card' || o.format === 'wallpaper') ? o.format : (noteIsMobile() ? 'wallpaper' : 'card'),
             font,
             fontKey: font,
             size,
             bg: /^#[0-9a-f]{6}$/i.test(String(o.bg || '')) ? String(o.bg) : NOTE_IMG_DEFAULTS.bg,
+            bg2: /^#[0-9a-f]{6}$/i.test(String(o.bg2 || '')) ? String(o.bg2) : NOTE_IMG_DEFAULTS.bg2,
+            bgStyle: NOTE_BG_STYLES[o.bgStyle] ? o.bgStyle : NOTE_IMG_DEFAULTS.bgStyle,
+            quality: NOTE_QUALITY[o.quality] ? o.quality : NOTE_IMG_DEFAULTS.quality,
             ink: /^#[0-9a-f]{6}$/i.test(String(o.ink || '')) ? String(o.ink) : NOTE_IMG_DEFAULTS.ink,
             width: Math.min(1600, Math.max(400, Math.round(Number(o.width) || NOTE_IMG_W))),
             inkAuto: o.inkAuto !== false,
@@ -4698,6 +4730,9 @@ render();
             shape: NOTE_SHAPES[o.shape] ? o.shape : NOTE_IMG_DEFAULTS.shape,
             line: NOTE_LINES[o.line] ? o.line : NOTE_IMG_DEFAULTS.line
           };
+          // the colour the text actually sits on (average of both colours when the background is a gradient)
+          out.bgEff = out.bgStyle === 'solid' ? out.bg : noteMix(out.bg, out.bg2, .5);
+          return out;
         }
 
         function getNoteImgStyle() {
@@ -4744,16 +4779,59 @@ render();
 
         // Colour set for one branch colour, tuned for a light or a dark background.
         function noteTones(color, opts) {
-          const dark = noteLum(opts.bg) <= .42;
+          const bgc = opts.bgEff || opts.bg;
+          const dark = noteLum(bgc) <= .42;
           return {
-            fill1: noteMix(opts.bg, color, dark ? .30 : .16),
-            fill2: noteMix(opts.bg, color, dark ? .17 : .07),
-            border1: noteMix(opts.bg, color, .65),
-            border2: noteMix(opts.bg, color, .38),
+            fill1: noteMix(bgc, color, dark ? .30 : .16),
+            fill2: noteMix(bgc, color, dark ? .17 : .07),
+            border1: noteMix(bgc, color, .65),
+            border2: noteMix(bgc, color, .38),
             text: dark ? noteMix(color, '#ffffff', .78) : noteMix(color, '#000000', .6),
             line: noteRgba(color, .65),
             dark
           };
+        }
+
+        // Paints the chosen background. Everything is fixed (no randomness) so the preview and the export match.
+        function paintNoteBackground(ctx, W, H, opts) {
+          const c1 = opts.bg, c2 = opts.bg2, st = opts.bgStyle;
+          ctx.save();
+          ctx.fillStyle = c1;
+          ctx.fillRect(0, 0, W, H);
+          const fillWith = g => { ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+          const stops = (g, list) => { list.forEach(a => g.addColorStop(a[0], a[1])); return g; };
+          const blob = (x, y, r, color, alpha) => {
+            fillWith(stops(ctx.createRadialGradient(x, y, 0, x, y, r), [[0, noteRgba(color, alpha)], [1, noteRgba(color, 0)]]));
+          };
+          const R = Math.max(W, H);
+          if (st === 'linear') {
+            fillWith(stops(ctx.createLinearGradient(0, 0, 0, H), [[0, c1], [1, c2]]));
+          } else if (st === 'diagonal') {
+            fillWith(stops(ctx.createLinearGradient(0, 0, W, H), [[0, c1], [1, c2]]));
+          } else if (st === 'radial') {
+            fillWith(stops(ctx.createRadialGradient(W / 2, H * .36, 0, W / 2, H * .36, R * .78), [[0, c2], [1, c1]]));
+          } else if (st === 'fade' || st === 'fadeup') {
+            const top = st === 'fade' ? c2 : c1, bottom = st === 'fade' ? c1 : c2;
+            // eased, so the colour melts away instead of ending in a hard band
+            fillWith(stops(ctx.createLinearGradient(0, 0, 0, H), [
+              [0, top], [.2, noteMix(top, bottom, .12)], [.45, noteMix(top, bottom, .45)],
+              [.7, noteMix(top, bottom, .82)], [1, bottom]
+            ]));
+          } else if (st === 'aurora') {
+            blob(W * .15, H * .16, R * .75, c2, .85);
+            blob(W * .98, H * .42, R * .62, noteMix(c2, '#a855f7', .55), .6);
+            blob(W * .1,  H * .88, R * .8,  noteMix(c2, c1, .45), .7);
+            blob(W * .85, H * .96, R * .55, noteMix(c2, '#34d399', .5), .45);
+          } else if (st === 'mesh') {
+            blob(0, 0, R * .9, c2, .95);
+            blob(W, H * .3, R * .8, noteMix(c2, c1, .5), .9);
+            blob(0, H * .72, R * .85, noteMix(c2, c1, .65), .85);
+            blob(W, H, R * .9, c2, .8);
+          } else if (st === 'vignette') {
+            blob(W / 2, H * .4, R * .7, c2, .9);
+            fillWith(stops(ctx.createRadialGradient(W / 2, H * .45, R * .18, W / 2, H * .45, R * .85), [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.34)']]));
+          }
+          ctx.restore();
         }
 
         function noteDesignColors(opts) {
@@ -4989,6 +5067,7 @@ render();
           const gapX = NOTE_MM_GAP, gapY = 9, sideGap = 16;
           const palette = noteDesignColors(opts);
           const multi = !!(NOTE_DESIGNS[opts.design] || {}).multi;
+          const customInk = opts.inkAuto === false;
 
           const rootW = Math.round(Math.min(NOTE_MM_ROOT, Math.max(112, contentW * 0.22)));
           const rootFS = Math.max(11, Math.round(13 * opts.size));
@@ -5072,14 +5151,14 @@ render();
 
             // central idea
             const rootColor = multi ? opts.ink : palette[0];
-            const rootInk = multi ? opts.bg : '#ffffff';
+            const rootInk = multi ? (opts.bgEff || opts.bg) : '#ffffff';
             noteBoxPath(ctx, rootX, rootY - rootH / 2, rootW, rootH, opts.shape);
             if (opts.shape === 'outline') {
               ctx.strokeStyle = rootColor; ctx.lineWidth = 2.2; ctx.stroke();
             } else {
               ctx.fillStyle = rootColor; ctx.fill();
             }
-            ctx.fillStyle = opts.shape === 'outline' ? (multi ? opts.ink : noteTones(palette[0], opts).text) : rootInk;
+            ctx.fillStyle = opts.shape === 'outline' ? ((multi || customInk) ? opts.ink : noteTones(palette[0], opts).text) : rootInk;
             ctx.font = '700 ' + rootFS + 'px ' + F;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -5101,7 +5180,7 @@ render();
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
               }
-              ctx.fillStyle = t.text;
+              ctx.fillStyle = customInk ? opts.ink : t.text;
               ctx.font = (n.depth === 1 ? '600 ' : '400 ') + fs + 'px ' + F;
               ctx.textBaseline = 'middle';
               ctx.textAlign = al;
@@ -5122,6 +5201,16 @@ render();
           const F = NOTE_IMG_FONTS[opts.font];
           const fs = 13.5 * opts.size;
           const tTone = noteTones(noteDesignColors(opts)[0], opts);
+          // a text colour picked by the user is used for the whole table; cells are tinted so that colour stays readable
+          const customInk = opts.inkAuto === false;
+          const lightInk = noteLum(opts.ink) > .42;
+          const bgc = opts.bgEff || opts.bg;
+          let cellFill = tTone.dark ? noteMix(bgc, '#ffffff', .07) : '#ffffff';
+          let headFill = tTone.fill1;
+          if (customInk) {
+            cellFill = lightInk ? (tTone.dark ? noteMix(bgc, '#ffffff', .07) : noteMix(bgc, '#000000', .62)) : (tTone.dark ? noteMix(bgc, '#ffffff', .88) : '#ffffff');
+            headFill = lightInk ? (tTone.dark ? tTone.fill1 : noteMix(noteDesignColors(opts)[0], '#000000', .45)) : (tTone.dark ? noteMix(noteDesignColors(opts)[0], '#ffffff', .75) : tTone.fill1);
+          }
           const pad = 7, lineH = 18 * opts.size;
           const cols = Math.max.apply(null, rows.map(r => r.length));
           const widths = [];
@@ -5153,13 +5242,13 @@ render();
             for (let c = 0; c < cols; c++) {
               const w = finalWidths[c];
               if (!measureOnly) {
-                ctx.fillStyle = ri === 0 ? tTone.fill1 : (tTone.dark ? noteMix(opts.bg, '#ffffff', .07) : '#ffffff');
+                ctx.fillStyle = ri === 0 ? headFill : cellFill;
                 ctx.fillRect(cellX, rowY, w, h);
                 ctx.strokeStyle = tTone.border2;
                 ctx.lineWidth = 1;
                 ctx.strokeRect(cellX + .5, rowY + .5, w - 1, h - 1);
                 ctx.font = (ri === 0 ? '700 ' : '400 ') + fs + 'px ' + F;
-                ctx.fillStyle = ri === 0 ? tTone.text : (tTone.dark ? opts.ink : '#2a2a2a');
+                ctx.fillStyle = customInk ? opts.ink : (ri === 0 ? tTone.text : (tTone.dark ? opts.ink : '#2a2a2a'));
                 const cellLines = wrapNoteImageText(ctx, r[c] || '', w - pad * 2);
                 ctx.textBaseline = 'top';
                 ctx.textAlign = opts.align;
@@ -5197,10 +5286,7 @@ render();
           let y = wp ? Math.round(minHeight * 0.16) : PAD;   // wallpaper: keep clear of the status bar / clock area
           const finalHeight = totalHeight || Math.max(minHeight, y + PAD + 58);
 
-          if (!measureOnly) {
-            ctx.fillStyle = opts.bg;
-            ctx.fillRect(0, 0, W, finalHeight);
-          }
+          if (!measureOnly) paintNoteBackground(ctx, W, finalHeight, opts);
 
           const drawText = (text, font, color, lineH, gapAfter) => {
             ctx.font = font;
@@ -5316,6 +5402,25 @@ render();
           });
         }
 
+        // Draws the note at one scale and returns a PNG blob (or null when the phone cannot make a canvas that big).
+        function renderNoteBlobAt(note, img, logo, totalHeight, W, scale, opts) {
+          return new Promise(resolve => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(W * scale);
+              canvas.height = Math.round(totalHeight * scale);
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return resolve(null);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.scale(canvas.width / W, canvas.height / totalHeight);
+              drawNoteOnCanvas(ctx, note, img, logo, totalHeight, false, opts);
+              const size = { w: canvas.width, h: canvas.height };
+              canvas.toBlob(blob => { canvas.width = canvas.height = 0; resolve(blob ? { blob, size } : null); }, 'image/png');
+            } catch (e) { resolve(null); }
+          });
+        }
+
         async function buildNoteImageBlob(note, opts) {
           opts = noteImgOpts(opts);
           const wp = noteImageIsWallpaper(note, opts);
@@ -5326,18 +5431,19 @@ render();
           const probe = document.createElement('canvas').getContext('2d');
           const measured = drawNoteOnCanvas(probe, note, img, logo, 0, true, opts);
           const totalHeight = Math.max(minHeight, measured.contentEnd + (wp ? 96 : NOTE_IMG_PAD + 58));
-          const scale = noteImageScale(W, totalHeight);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(W * scale);
-          canvas.height = Math.round(totalHeight * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.scale(scale, scale);
-          drawNoteOnCanvas(ctx, note, img, logo, totalHeight, false, opts);
-          return new Promise((resolve, reject) => {
-            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not create the note image.')), 'image/png');
-          });
+          const q = NOTE_QUALITY[opts.quality] || NOTE_QUALITY['4k'];
+          let scale = q.long ? q.long / Math.max(W, totalHeight) : noteImageScale(W, totalHeight);
+          const wanted = scale;
+          // if the phone cannot make a canvas this big, step down until it can
+          for (let attempt = 0; attempt < 7; attempt++) {
+            const res = await renderNoteBlobAt(note, img, logo, totalHeight, W, scale, opts);
+            if (res) {
+              buildNoteImageBlob.lastInfo = { w: res.size.w, h: res.size.h, reduced: scale < wanted * 0.98, quality: opts.quality };
+              return res.blob;
+            }
+            scale *= 0.75;
+          }
+          throw new Error('Could not create the note image.');
         }
 
         function noteImageFileName(note) {
@@ -5349,7 +5455,11 @@ render();
           const note = appData.notes[index];
           if (!note) return;
           try {
+            const qn = (NOTE_QUALITY[noteImgOpts(opts).quality] || {}).name || '';
+            if (/4K|8K/.test(qn)) nrToast('Creating ' + qn.split(' ')[0] + ' image…');
             const blob = await buildNoteImageBlob(note, opts);
+            const info = buildNoteImageBlob.lastInfo || {};
+            if (info.reduced) nrToast('Your phone could not make ' + qn.split(' ')[0] + ', saved ' + info.w + ' × ' + info.h + ' instead.');
             const file = new File([blob], noteImageFileName(note), { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
               try {
@@ -5427,11 +5537,23 @@ render();
                   '<span class="nr-swatches" id="nrBgSwatches"></span>' +
                   '<input id="nrBg" type="color" value="#ffffff" aria-label="Background colour">' +
                 '</div>' +
+                '<div class="nr-field" id="nrBg2Field"><label for="nrBg2">Second colour</label>' +
+                  '<input id="nrBg2" type="color" value="#dbeafe" aria-label="Second background colour">' +
+                '</div>' +
                 '<div class="nr-field"><label for="nrInk">Text colour</label>' +
-                  '<input id="nrInk" type="color" value="#242424">' +
+                  '<span class="nr-field-row"><input id="nrInk" type="color" value="#242424"><button type="button" class="secondary" id="nrInkAuto" title="Pick the text colour automatically from the background" style="padding:6px 10px;white-space:nowrap">Auto</button></span>' +
+                '</div>' +
+                '<div class="nr-field nr-field-wide"><span>Background design</span>' +
+                  '<span class="nr-swatches nr-bgstyles" id="nrBgStyles" role="group" aria-label="Background design"></span>' +
+                '</div>' +
+                '<div class="nr-field nr-field-wide"><span>Gradient themes</span>' +
+                  '<span class="nr-swatches nr-themes" id="nrBgThemes" role="group" aria-label="Gradient themes"></span>' +
+                '</div>' +
+                '<div class="nr-field nr-field-wide"><label for="nrQuality">Image quality</label>' +
+                  '<select id="nrQuality"></select>' +
                 '</div>' +
               '</div>' +
-              '<p class="nr-dialog-note">Tip: a dark background switches the text colour to light automatically. Phone wallpaper saves a 1080 × 2340 image with larger text and a clear top area (mind maps always use the card).</p>' +
+              '<p class="nr-dialog-note">Tip: a dark background switches the text colour to light automatically. The text colour you pick is used for the whole note (text, bullets, tables and mind maps). 4K / 8K make the picture sharper but take a little longer; if your phone cannot make that size it saves the biggest size it can. Phone wallpaper uses larger text and a clear top area (mind maps always use the card).</p>' +
               '<div class="nr-dialog-actions">' +
                 '<button type="button" class="secondary" id="nrShareCancel">Cancel</button>' +
                 '<button type="button" id="nrShareGo">Share image</button>' +
@@ -5469,6 +5591,57 @@ render();
           };
           fillSel('#nrShape', NOTE_SHAPES);
           fillSel('#nrLine', NOTE_LINES);
+          const qSel = backdrop.querySelector('#nrQuality');
+          Object.keys(NOTE_QUALITY).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = NOTE_QUALITY[k].name; qSel.appendChild(o); });
+          const stylesBox = backdrop.querySelector('#nrBgStyles');
+          Object.keys(NOTE_BG_STYLES).forEach(k => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.dataset.bgstyle = k; b.textContent = NOTE_BG_STYLES[k];
+            stylesBox.appendChild(b);
+          });
+          const themesBox = backdrop.querySelector('#nrBgThemes');
+          NOTE_BG_THEMES.forEach((t, i) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.dataset.theme = String(i); b.title = t.name;
+            b.setAttribute('aria-label', 'Theme ' + t.name);
+            b.style.background = (t.style === 'radial' || t.style === 'vignette')
+              ? 'radial-gradient(circle at 50% 35%,' + t.bg2 + ',' + t.bg + ')'
+              : (t.style === 'fadeup' ? 'linear-gradient(0deg,' + t.bg2 + ',' + t.bg + ')'
+              : (t.style === 'fade' ? 'linear-gradient(180deg,' + t.bg2 + ',' + t.bg + ')'
+              : 'linear-gradient(' + (t.style === 'diagonal' || t.style === 'mesh' || t.style === 'aurora' ? '135deg' : '180deg') + ',' + t.bg + ',' + t.bg2 + ')'));
+            themesBox.appendChild(b);
+          });
+          // when the text colour is on "auto", keep it readable on the new background
+          const applyAutoInk = () => {
+            const st = getNoteImgStyle();
+            if (st.inkAuto) {
+              const ink = noteContrastInk(st.bgEff);
+              saveNoteImgStyle({ ink, inkAuto: true });
+              backdrop.querySelector('#nrInk').value = ink;
+            }
+          };
+          stylesBox.addEventListener('click', e => {
+            const b = e.target.closest('[data-bgstyle]');
+            if (!b) return;
+            saveNoteImgStyle({ bgStyle: b.dataset.bgstyle });
+            applyAutoInk(); syncNoteShareControls(); scheduleNotePreview();
+          });
+          themesBox.addEventListener('click', e => {
+            const b = e.target.closest('[data-theme]');
+            const t = b && NOTE_BG_THEMES[Number(b.dataset.theme)];
+            if (!t) return;
+            saveNoteImgStyle({ bgStyle: t.style, bg: t.bg, bg2: t.bg2 });
+            applyAutoInk(); syncNoteShareControls(); scheduleNotePreview();
+          });
+          backdrop.querySelector('#nrBg2').addEventListener('input', e => {
+            saveNoteImgStyle({ bg2: e.target.value });
+            applyAutoInk(); scheduleNotePreview();
+          });
+          qSel.addEventListener('change', e => { saveNoteImgStyle({ quality: e.target.value }); });
+          backdrop.querySelector('#nrInkAuto').addEventListener('click', () => {
+            saveNoteImgStyle({ inkAuto: true });
+            applyAutoInk(); syncNoteShareControls(); scheduleNotePreview();
+          });
           dz.addEventListener('click', e => {
             const b = e.target.closest('[data-design]');
             if (!b) return;
@@ -5506,7 +5679,7 @@ render();
             const style = saveNoteImgStyle({ bg: hex });
             backdrop.querySelector('#nrBg').value = style.bg;
             if (style.inkAuto) {
-              const ink = noteContrastInk(style.bg);
+              const ink = noteContrastInk(style.bgEff);
               backdrop.querySelector('#nrInk').value = ink;
               saveNoteImgStyle({ ink, inkAuto: true });
             }
@@ -5550,6 +5723,14 @@ render();
           backdrop.querySelector('#nrSize').value = String(Math.round(style.size * 100));
           backdrop.querySelector('#nrSizeVal').textContent = Math.round(style.size * 100) + '%';
           backdrop.querySelector('#nrBg').value = style.bg;
+          backdrop.querySelector('#nrBg2').value = style.bg2;
+          backdrop.querySelector('#nrBg2Field').style.display = style.bgStyle === 'solid' ? 'none' : '';
+          backdrop.querySelector('#nrQuality').value = style.quality;
+          backdrop.querySelectorAll('[data-bgstyle]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bgstyle === style.bgStyle)));
+          backdrop.querySelectorAll('[data-theme]').forEach(b => {
+            const t = NOTE_BG_THEMES[Number(b.dataset.theme)];
+            b.setAttribute('aria-pressed', String(t.style === style.bgStyle && t.bg.toLowerCase() === style.bg.toLowerCase() && t.bg2.toLowerCase() === style.bg2.toLowerCase()));
+          });
           backdrop.querySelector('#nrInk').value = style.ink;
           backdrop.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bg.toLowerCase() === style.bg.toLowerCase())));
         }

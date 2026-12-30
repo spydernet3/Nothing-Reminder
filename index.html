@@ -1505,8 +1505,8 @@
     #sheet[data-mode="compact"] { height: auto; max-height: calc(40vh + 30px); max-height: calc(40dvh + 30px); }
     #sheet.expanded,
     #sheet[data-mode="compact"].expanded {
-      height: calc(100vh - var(--nav-h) - var(--by-h) - 24px + 30px);
-      height: calc(100dvh - var(--nav-h) - var(--by-h) - env(safe-area-inset-bottom, 0px) - 24px + 30px);
+      height: calc(100vh - var(--nav-h) - var(--by-h) - env(safe-area-inset-top, 0px) - 40px + 30px);
+      height: calc(100dvh - var(--nav-h) - var(--by-h) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 40px + 30px);
       max-height: none;
     }
 

@@ -2,7 +2,7 @@
 const DB_NAME    = 'NothingReminderDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'appData';
-const CACHE_NAME = 'app-cache-v6';
+const CACHE_NAME = 'app-cache-v7';
 
 // Everything needed to boot the app with no network. Cached one-by-one so a
 // single missing file cannot abort the install.
@@ -227,7 +227,7 @@ async function fetchGoldRates() {
 // ═════════════════════════════════════════════════════════════════
 // Informational only: reported to the page for diagnostics. The page no longer
 // hard-codes this value, and import URLs are kept fresh by updateViaCache:'none'.
-const SW_VERSION = '2026-11-19-d';
+const SW_VERSION = '2026-12-25-a';
 const ICON = './assets/icon-192.png';
 
 // Android silently DROPS notifications that one app posts too quickly one after another
@@ -270,6 +270,20 @@ function istToday() {
   } catch (e) {}
   const t = new Date(); t.setHours(0, 0, 0, 0);   // fallback: device date
   return t;
+}
+
+// Current time in minutes in India, matching istToday() used for the date.
+function istNowMinutes() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    const g = type => Number(parts.find(p => p.type === type).value);
+    return g('hour') * 60 + g('minute');
+  } catch (e) {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
 }
 
 async function notify(ctx, tag, title, body, page, requireInteraction) {
@@ -346,6 +360,21 @@ function dayDiff(dateStr, today) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const end = new Date(y, m - 1, d); end.setHours(0, 0, 0, 0);
   return Math.round((end - today) / 86400000);
+}
+
+// Same habit schedule rules as index.html
+function habitIsDue(h, date) {
+  const d = (date || new Date()).getDay();
+  const f = h.freq || 'daily';
+  if (f === 'daily') return true;
+  if (f === 'weekdays') return d >= 1 && d <= 5;
+  if (f === 'weekly') return d === Number(h.weekday ?? 1);
+  if (f === 'custom') return Array.isArray(h.days) ? h.days.includes(d) : true;
+  return true;
+}
+function habitDoneOn(h, key) {
+  const v = h.log && h.log[key];
+  return Number(v || 0) >= Math.max(1, Number(h.target || 1));
 }
 
 async function section(name, fn) {
@@ -471,6 +500,37 @@ async function doRun(mode, filter) {
     if (phase === 'Full Moon') await notify(ctx, 'moon-phase', '🌕 Pournami Today!', 'Full Moon (Pournami) is today.', '', true);
     else if (phase === 'New Moon') await notify(ctx, 'moon-phase', '🌑 Amavasai Today!', 'New Moon (Amavasai) is today.', '', true);
     else await closeTag(ctx, 'moon-phase');
+  });
+
+  // ── Habits: only at each habit's own user-set time, never auto-triggered ──
+  await section('Habits', async () => {
+    // Habit alerts are gated by each habit's own user-set time (once/day),
+    // so always evaluate them on background push regardless of the push category list.
+    if (mode !== 'push' && !wants(ctx, 'habits')) return;
+    const keep = new Set();
+    if (data.notifHabits !== false && Array.isArray(data.habits)) {
+      const nowMin = istNowMinutes();
+      for (const h of data.habits) {
+        if (!h || typeof h.time !== 'string' || !/^\d{1,2}:\d{2}/.test(h.time)) continue;
+        const parts = h.time.split(':').map(Number);
+        if (parts.length < 2 || parts[0] > 23 || parts[1] > 59) continue;
+        const scheduled = parts[0] * 60 + parts[1];
+        if (nowMin < scheduled || !habitIsDue(h, today) || habitDoneOn(h, ctx.dayKey)) continue;
+        const hid = String(h.id || h.name);
+        const tag = 'habit-' + hid + '-' + ctx.dayKey;
+        const notifiedDay = await stateGet('habit-notified/' + hid);
+        if (notifiedDay === ctx.dayKey) { keep.add(tag); continue; }
+        await stateSet('habit-notified/' + hid, ctx.dayKey);
+        keep.add(tag);
+        await notify(ctx, tag, '✅ Habit reminder: ' + (h.name || 'Habit'),
+          'Scheduled at ' + h.time + ' · Mark it done today to keep your streak.', 'habits', true);
+      }
+    }
+    // Close habit alerts that are no longer due (completed, deleted, or toggled off)
+    try {
+      const all = await self.registration.getNotifications();
+      all.forEach(n => { if (n.tag && n.tag.indexOf('habit-') === 0 && !keep.has(n.tag)) n.close(); });
+    } catch (e) {}
   });
 
   await verifyShown(ctx);

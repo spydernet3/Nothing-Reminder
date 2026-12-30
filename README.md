@@ -1,4 +1,4 @@
-# Nothing Reminder 📝⏰
+﻿# Nothing Reminder 📝⏰
 
 **One small app for reminders, notes, budgets, checklists, utilities and daily planning — built to work offline.**
 
@@ -36,7 +36,7 @@
 ## What's inside
 
 ### 🏠 Home — your daily dashboard
-- Live overview of reminders, checklists and priorities.
+- Live overview of reminders, checklists, priorities and today's habits.
 - Urgent, due-today and **expired reminders** stay visible — expired ones are labelled `Expired`, never hidden.
 - Quick-expand panels for notes, budgets, checklists, progress and priorities.
 - Priority queue items appear with their own star, one item per line.
@@ -47,9 +47,16 @@
 - Remaining-days counter and `Expired` / urgent states.
 - Expired and upcoming reminders feed the Home dashboard and notification alerts.
 
+### ✅ Habit Tracker
+- Create habits with a name, frequency (Daily, Weekdays, Weekly or Custom days), daily target and optional reminder time.
+- Check off today's habit (or increment towards a multi-step target), correct past days in the 7/30-day history view, and follow current and best streaks.
+- Today's done/remaining habits appear in the Home overview; each habit's optional reminder time is delivered by the app's notification system at that habit's user-set time (once per day, only when not already done). Use the **Habit Reminders** toggle in Notification Settings to turn these on or off.
+- Edit or delete habits (deleted habits go to the Trash Bin and can be restored); everything is stored locally with your app data and included in backups.
+
 ### 📝 Notes
 - Create, view and delete notes with automatic **IST timestamps**.
-- Rich text, tables and media support.
+- Rich text, real bullet markers, tables, mind maps and media support.
+- Share any note as a 3:4 image with a live preview and your own alignment, font, text size, background and text colour — the `logo + Nothing Reminder` footer stays fixed on the exported image.
 - Notes can raise notification alerts and appear on Home.
 
 ### 💰 Budget Tracker
@@ -93,7 +100,8 @@
 ### 🗓 Utilities
 - **Monthly calendar** with Tamil month display, numeric jothidam, next holiday, day quiz and random date.
 - **50 years calendar** with month and year views.
-- **Calculator** with Normal, Age, Date Difference, BMI and EB Bill modes.
+- **Calculator** with 19 modes: Normal, Age, Date Difference, BMI, EB Bill, SIP, Lumpsum, PPF, PF / EPF, FD, RD, SWP, CAGR / Return, EMI / Loan, Simple / Compound Interest, GST, Inflation, Stock Average and Stock Profit / Loss.
+- Editable rates, contributions, charges and compounding periods; all calculations run offline on your device (no live market or tax APIs).
 - **EB Bill Calculator** with an editable tariff table and reset-to-default.
 - **Moon Phase** with next full moon and new moon.
 - **Sunrise & Sunset** for your selected place.
@@ -161,7 +169,7 @@
 - Hosting uses the custom domain declared in `CNAME`; availability follows the domain's DNS and hosting provider.
 - The Firebase config in the client is public by design — enable Firebase App Check and restrict the push endpoint if you deploy your own copy.
 
-**Version:** 13.9.0 · **Updated:** 15-Nov-2026 · **Mode:** Open source · **App Size:** 7kb
+**Version:** 13.9.2 · **Updated:** 29-Dec-2026 · **Mode:** Open source · **App Size:** 7kb
 
 ---
 
@@ -172,3 +180,4 @@
 - Email: [mersalmgblog@gmail.com](mailto:mersalmgblog@gmail.com)
 - For privacy questions, use the subject **Privacy**.
 - Release notes are in the **Update Blog** section inside the app.
+

@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+﻿<!DOCTYPE html> 
 <html lang="en">
 
 <head>
@@ -306,6 +306,8 @@
     }
 
     /* Consistent button styling for all sections */
+    #showAddHabitBtn,
+    #viewHabitsToggle,
     #showAddFormBtn,
     #homeRemindersToggle,
     #showAddNoteBtn,
@@ -329,6 +331,10 @@
     #priceTrackerToggle,
     #monthlyCalendarToggle,
     #calculatorToggle,
+    #coinToggle,
+    #diceToggle,
+    #randomToggle,
+    #meditateToggle,
     #viewHistoryToggle,
     #homePriorityToggle,
     #showAddPriorityBtn,
@@ -355,6 +361,8 @@
       text-align: left;
     }
 
+    #showAddHabitBtn:hover,
+    #viewHabitsToggle:hover,
     #showAddFormBtn:hover,
     #homeRemindersToggle:hover,
     #showAddNoteBtn:hover,
@@ -378,6 +386,8 @@
       background: #767676;
     }
 
+    #showAddHabitBtn.open .arrow,
+    #viewHabitsToggle.open .arrow,
     #showAddFormBtn.open .arrow,
     #homeRemindersToggle.open .arrow,
     #showAddNoteBtn.open .arrow,
@@ -1057,6 +1067,56 @@
       font-family: inherit;
     }
     #ebCalculator table input { width: 90px; height: 36px; padding: 0 6px; text-align: center; }
+
+    /* ---------- Generic calculator panels (PF/PPF/SIP/EMI/GST/Shares etc.) ---------- */
+    .calc-panel label { display:block; margin:6px 0; font-weight:600; }
+    .calc-panel input, .calc-panel select { width:100%; padding:10px; height:44px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; font-size:16px; }
+    .calc-panel .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    @media (max-width:480px){ .calc-panel .row2 { grid-template-columns:1fr; } }
+    .calc-result { margin-top:10px; padding:10px 12px; border:1px solid #e0e0e0; border-radius:8px; background:#f7f7f7; font-size:14px; line-height:1.55; }
+    .calc-result b { color:#1b5e20; }
+    .dark .calc-result { background:#333; border-color:#555; color:#e0e0e0; }
+    .dark .calc-result b { color:#8fd694; }
+    .dark .calc-panel input, .dark .calc-panel select { background:#333 !important; color:#e0e0e0 !important; border-color:#555 !important; }
+    .calc-muted { font-size:12px; opacity:.8; margin-top:6px; }
+
+    /* ---------- Habit Tracker ---------- */
+    .habit-row { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line, #ddd); }
+    .habit-row:last-child { border-bottom:0; }
+    .habit-meta { font-size:12px; opacity:.8; margin-top:4px; line-height:1.45; }
+    .habit-name { font-weight:700; overflow-wrap:anywhere; }
+    .habit-actions { display:flex; align-items:center; flex-shrink:0; }
+    /* Done checkbox matches the Priority Queue checkbox style in this app */
+    .habit-check {
+      width:20px; height:20px; min-width:20px; margin:0; padding:0;
+      border:2px solid #888; border-radius:6px; background:#fff; color:#fff;
+      display:inline-grid; place-content:center; cursor:pointer;
+      font:700 14px/1 inherit;
+    }
+    .habit-check.done { background:var(--accent); border-color:var(--accent); }
+    .habit-check:focus-visible, .habit-dot:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .habit-check:disabled { opacity:.45; cursor:not-allowed; }
+    .dark .habit-check { background:#333; border-color:#777; }
+    .dark .habit-check.done { background:var(--accent); border-color:var(--accent); }
+    .habit-dots { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+    .habit-dot {
+      width:14px; height:14px; padding:0; border:0; border-radius:4px;
+      background:#d7d7d7; display:inline-block; flex:0 0 auto; cursor:pointer;
+    }
+    .habit-dot.done { background:#4caf50; }
+    .habit-dot.miss { background:#e0a0a0; }
+    .habit-dot.today { outline:2px solid #666; outline-offset:1px; }
+    .habit-dot:disabled { cursor:default; }
+    .dark .habit-dot { background:#555; }
+    .dark .habit-dot.done { background:#4caf50; }
+    .dark .habit-dot.miss { background:#7a4a4a; }
+    .dark .habit-dot.today { outline-color:#bbb; }
+    .habit-progress { height:8px; background:#e5e5e5; border-radius:999px; overflow:hidden; margin-top:6px; }
+    .habit-progress > span { display:block; height:100%; background:var(--accent); width:0%; }
+    .dark .habit-progress { background:#555; }
+    /* History range uses the same .primary / .secondary buttons as the rest of the app */
+    #habitRangeWrap { display:none; gap:8px; align-items:center; margin:8px 0 4px; font-size:13px; }
+    #habitRangeWrap .habit-range.primary { background:var(--accent); color:#fff; }
 
 
     button, input, select, textarea { font-family: inherit; }
@@ -1966,7 +2026,45 @@
     }
       .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 </style>
-</head>
+
+  <style>
+    .coin-stage,.dice-stage{display:flex;justify-content:center;align-items:center;padding:10px 0 4px;perspective:800px}
+    .coin-visual{width:88px;height:88px;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+    .coin-visual.flipping{animation:coinFlip .8s linear infinite}
+    .coin-face{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;backface-visibility:hidden;border:3px solid #d4a017;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+    .coin-heads{background:radial-gradient(circle at 30% 30%,#ffe58a,#d4a017);color:#5a3b00}
+    .coin-tails{background:radial-gradient(circle at 30% 30%,#f3f3f3,#bdbdbd);color:#444;transform:rotateY(180deg);border-color:#9e9e9e}
+    .coin-visual.show-tails{transform:rotateY(180deg)}
+    @keyframes coinFlip{0%{transform:rotateY(0)}100%{transform:rotateY(720deg)}}
+    .dice-visual{width:92px;height:92px;border-radius:22px;background:var(--card,#fff);border:2px solid #ddd;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+    .dice-face{font-size:44px;line-height:1;display:block}
+    .dice-visual.rolling{animation:diceSpin .35s linear infinite}
+    @keyframes diceSpin{0%{transform:rotate(0deg) scale(1)}25%{transform:rotate(90deg) scale(.96)}50%{transform:rotate(180deg) scale(1)}75%{transform:rotate(270deg) scale(.96)}100%{transform:rotate(360deg) scale(1)}}
+    .dark .dice-visual{background:#2a2a2a;border-color:#555}
+    .breath-wrap{display:flex;justify-content:center;align-items:center;padding:12px 0 6px;min-height:170px}
+    .breath-bubble{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(126,217,255,.95),rgba(67,160,255,.45));color:#0a3557;font-weight:700;box-shadow:0 0 0 10px rgba(67,160,255,.10),0 10px 24px rgba(0,0,0,.12);transform:scale(.82);transition:transform 4s ease-in-out, box-shadow 4s ease-in-out, background .4s ease}
+    .breath-bubble.inhale{transform:scale(1.18);box-shadow:0 0 0 18px rgba(67,160,255,.14),0 14px 30px rgba(0,0,0,.14)}
+    .breath-bubble.exhale{transform:scale(.78);box-shadow:0 0 0 6px rgba(67,160,255,.08),0 8px 18px rgba(0,0,0,.10)}
+    .breath-bubble.paused{transition:none}
+    .dark .breath-bubble{color:#eaf7ff}
+  </style>
+
+  <style>
+    #nyPromo{position:fixed;left:0;right:0;top:0;bottom:0;z-index:5000;display:none;pointer-events:auto}
+    #nyPromo.show{display:block}
+    #nyPromo .ny-sheet{position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;background:var(--sh-bg,#fff);color:var(--sh-text,#1f1f1f);border-bottom:1px solid var(--sh-line,#e5e5e5);border-radius:0 0 26px 26px;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:height .7s ease}
+    #nyPromo.show .ny-sheet{height:calc(100vh - 86px)}
+    .dark #nyPromo .ny-sheet{box-shadow:0 2px 12px rgba(0,0,0,.4)}
+    #nyPromo .ny-close{position:absolute;top:calc(env(safe-area-inset-top, 0px) + 12px);right:14px;width:32px;height:32px;border:1px solid var(--sh-line,#e5e5e5);border-radius:50%;background:var(--sh-card,#fff);color:var(--sh-text,#1f1f1f);font-size:20px;line-height:1;cursor:pointer;z-index:2}
+    #nyPromo .ny-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:72px 20px 20px;gap:12px}
+    #nyPromo .ny-divider{width:min(220px,70%);height:1px;background:var(--sh-line,#d9d9d9);margin-top:auto;margin-bottom:8px}
+    #nyPromo .ny-brand{font-size:22px;line-height:1.2;font-weight:700;font-style:italic;letter-spacing:.08em;color:var(--sh-text,#1f1f1f);margin-top:0;padding-bottom:8px}
+    #nyPromo .ny-title{font-size:34px;line-height:1.15;font-weight:800;color:var(--sh-text,#1f1f1f);letter-spacing:.02em;margin-top:auto}
+    #nyPromo .ny-sub{font-size:15px;color:var(--sh-mute,#666)}
+    #nyPromo .ny-link{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:999px;background:var(--accent,#4caf50);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+    #nyPromo .ny-link:hover{filter:brightness(.96)}
+    #nyPromo .ny-note{font-size:12px;opacity:.75;margin-top:8px;color:var(--sh-mute,#666)}
+  </style></head>
 
 <body>
   <h1 class="sr-only">Nothing Reminder</h1>
@@ -2017,6 +2115,7 @@
       <div data-view="hub">
         <div class="hub-grid">
           <button type="button" class="hub-tile" data-go="reminders"><span class="ri g-orange"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>Reminders</b><small>Dates &amp; alerts</small></button>
+          <button type="button" class="hub-tile" data-go="habits"><span class="ri g-teal"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>Habit Tracker</b><small>Streaks &amp; daily wins</small></button>
           <button type="button" class="hub-tile" data-go="notes"><span class="ri g-amber"><svg aria-hidden="true"><use href="#i-notes"/></svg></span><b>Notes</b><small>Text, bullets, maps</small></button>
           <button type="button" class="hub-tile" data-go="budget"><span class="ri g-green"><svg aria-hidden="true"><use href="#i-wallet"/></svg></span><b>Budget Tracker</b><small>Spending limits</small></button>
           <button type="button" class="hub-tile" data-go="Check"><span class="ri g-blue"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>Check List</b><small>Tick things off</small></button>
@@ -2032,7 +2131,7 @@
         <div class="hub-grid">
           <button type="button" class="hub-tile" data-util-go="calendar"><span class="ri g-blue"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><b>Monthly Calendar</b><small>Dates &amp; Tamil month</small></button>
           <button type="button" class="hub-tile" data-util-go="cal50"><span class="ri g-indigo"><svg aria-hidden="true"><use href="#i-calendar2"/></svg></span><b>50 Years Calendar</b><small>Dial &amp; year view</small></button>
-          <button type="button" class="hub-tile" data-util-go="calculator"><span class="ri g-slate"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><b>Calculator</b><small>Age, BMI, EB &amp; more</small></button>
+          <button type="button" class="hub-tile" data-util-go="calculator"><span class="ri g-slate"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><b>Calculator</b><small>SIP, PF, EMI, GST &amp; more</small></button>
           <button type="button" class="hub-tile" data-util-go="moon"><span class="ri g-night"><svg aria-hidden="true"><use href="#i-moon"/></svg></span><b>Moon Phase</b><small>This month's phases</small></button>
           <button type="button" class="hub-tile" data-util-go="sun"><span class="ri g-orange"><svg aria-hidden="true"><use href="#i-sunrise"/></svg></span><b>Sunrise &amp; Sunset</b><small>Times by city</small></button>
           <button type="button" class="hub-tile" data-util-go="gold"><span class="ri g-gold"><svg aria-hidden="true"><use href="#i-gold"/></svg></span><b>Gold Rate</b><small>Today's price</small></button>
@@ -2041,6 +2140,10 @@
           <button type="button" class="hub-tile" data-util-go="currency"><span class="ri g-green"><svg aria-hidden="true"><use href="#i-bank"/></svg></span><b>Currency Converter</b><small>Live exchange rates</small></button>
           <button type="button" class="hub-tile" data-util-go="price"><span class="ri g-pink"><svg aria-hidden="true"><use href="#i-cart"/></svg></span><b>Price Tracker</b><small>Amazon &amp; Flipkart</small></button>
           <button type="button" class="hub-tile" data-util-go="trends"><span class="ri g-teal"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><b>Google Trends</b><small>Live trending</small></button>
+          <button type="button" class="hub-tile" data-util-go="coin"><span class="ri g-gold"><svg aria-hidden="true"><use href="#i-gold"/></svg></span><b>Flip Coin</b><small>Heads or tails</small></button>
+          <button type="button" class="hub-tile" data-util-go="dice"><span class="ri g-indigo"><svg aria-hidden="true"><use href="#i-grid"/></svg></span><b>Dice Roll</b><small>Roll 1-6</small></button>
+          <button type="button" class="hub-tile" data-util-go="random"><span class="ri g-green"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><b>Random Number</b><small>Pick a range</small></button>
+          <button type="button" class="hub-tile" data-util-go="meditate"><span class="ri g-night"><svg aria-hidden="true"><use href="#i-moon"/></svg></span><b>Meditate</b><small>Simple timer</small></button>
           <button type="button" class="hub-tile" data-util-go="history"><span class="ri g-purple"><svg aria-hidden="true"><use href="#i-history"/></svg></span><b>History</b><small>Past calculations</small></button>
         </div>
       </div>
@@ -2249,6 +2352,12 @@
               <td id="activePrioritiesCount">0</td>
               <td id="inactivePrioritiesCount">0</td>
             </tr>
+
+            <tr>
+              <th scope="row">Habits today</th>
+              <td id="activeHabitsCount">0</td>
+              <td id="inactiveHabitsCount">0</td>
+            </tr>
             </tbody>
           </table>
         </div>
@@ -2284,6 +2393,57 @@
       </div>
     </div>
 
+
+    <div id="habits" class="page hidden">
+      <h2>✅ Habit Tracker</h2>
+      <div class="add-area">
+        <button id="showAddHabitBtn" class="add-btn" aria-expanded="false">
+            ➕ ADD NEW HABIT <span class="arrow">▼</span>
+          </button>
+        <div id="habitFormContainer" class="form">
+          <label>Habit name<input id="habitName" type="text" placeholder="e.g., Drink water"></label>
+          <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <label>Frequency
+              <select id="habitFreq">
+                <option value="daily">Daily</option>
+                <option value="weekdays">Weekdays (Mon–Fri)</option>
+                <option value="weekly">Weekly</option>
+                <option value="custom">Custom days</option>
+              </select>
+            </label>
+            <label>Daily target<input id="habitTarget" type="number" min="1" value="1" placeholder="1"></label>
+          </div>
+          <div id="habitDaysWrap" style="display:none;margin:6px 0 8px;">
+            <div style="font-weight:600;margin-bottom:6px;">Days</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:14px;">
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="0"> Sun</label>
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="1" checked> Mon</label>
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="2" checked> Tue</label>
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="3" checked> Wed</label>
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="4" checked> Thu</label>
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="5" checked> Fri</label>
+              <label style="font-weight:400;"><input type="checkbox" class="habit-day" value="6"> Sat</label>
+            </div>
+          </div>
+          <label>Reminder time (optional)<input id="habitTime" type="time"></label>
+          <div class="form-actions">
+            <button id="saveHabitBtn" class="primary">Save</button>
+            <button id="cancelHabitBtn" class="secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="add-area">
+        <button id="viewHabitsToggle" class="add-btn" aria-expanded="false">
+            👀 VIEW HABITS <span class="arrow">▼</span>
+          </button>
+        <div id="habitRangeWrap">
+          <span>History:</span>
+          <button type="button" class="secondary habit-range primary" data-range="7">7 days</button>
+          <button type="button" class="secondary habit-range" data-range="30">30 days</button>
+        </div>
+        <ul id="habitList" class="list scrollable-list form" aria-label="Habits"></ul>
+      </div>
+    </div>
     <div id="notes" class="page hidden">
       <h2>📝 Notes</h2>
       <div class="add-area">
@@ -2451,6 +2611,14 @@
       </div>
 
       <div class="notif-setting-item">
+        <span>✅ Habit Reminders</span>
+        <label class="toggle-switch">
+            <input type="checkbox" id="toggleHabits">
+            <span class="slider"></span>
+          </label>
+      </div>
+
+      <div class="notif-setting-item">
         <span>📝 Notes Reminders </span>
         <label class="toggle-switch">
             <input type="checkbox" id="toggleNotes">
@@ -2537,8 +2705,8 @@
       <hr>
       <h3>Version Info!</h3>
       <div class="terms-section">
-        <p>Version 13.9.1</p>
-        <p>Last Updated: 12-Dec-2026</p>
+        <p>Version 13.9.2</p>
+        <p>Last Updated: 29-Dec-2026</p>
         <p>Project Mode: Open source</p>
         <p>App Size : 7.0KB </p>
       </div>
@@ -2560,6 +2728,15 @@
         <li>Reminders page → ＋ Add New Reminder → Title, Start date, End date → Save.</li>
         <li>Edit with ✏️, delete with 🗑️. Today and tomorrow due and expired reminders show on Home.</li>
         <li>Expired and Today Due and tomorrow due reminders will be shown as notifications</li>
+      </ul>
+
+      <h3>Habit Tracker</h3>
+      <hr>
+      <ul>
+        <li>Reminders Hub → Habit Tracker → ➕ Add New Habit → name, frequency (Daily / Weekdays / Weekly / Custom days), daily target and optional reminder time → Save.</li>
+        <li>Tap ✓ to mark today done, or +1 to count towards a multi-step target. Tap any square in the 7/30-day history to correct a past day.</li>
+        <li>Current streak, best streak and completion percentage are shown for each habit; today's done/remaining count appears in the Home overview.</li>
+        <li>Edit with ✏️, delete with 🗑️. Optional reminder time shows a browser alert while the app is open if the habit is due and not yet done.</li>
       </ul>
 
       <h3>Notes</h3>
@@ -2617,6 +2794,13 @@
         <li><strong>Track History:</strong> last 7 days chart plus every tracked day (food and exercise). Edit with ✏️, delete with 🗑️ (restore from the Trash Bin).</li>
       </ul>
 
+      <h3>Calculators</h3>
+      <hr>
+      <ul>
+        <li>Utilities → Calculator → choose a mode: Normal, Age, Date Difference, BMI, EB Bill, SIP, Lumpsum, PPF, PF / EPF, FD, RD, SWP, CAGR / Return, EMI / Loan, Simple / Compound Interest, GST, Inflation, Stock Average and Stock Profit / Loss.</li>
+        <li>Interest rates, contributions, charges and compounding periods are editable. All calculations run offline on your device — no live market or tax data is fetched.</li>
+      </ul>
+
       <h3>Trash Bin</h3>
       <hr>
       <ul>
@@ -2635,7 +2819,7 @@
       <hr>
       <ul>
         <li>Open ⚙️ Settings and click the 💾 storage button.</li>
-        <li><strong>Export Data:</strong> downloads one backup file with all your data (reminders, notes, budgets, checklists, priority queue, progress, Piggy Bank, trash, files) and settings (name, photo, dark mode, notification choices).</li>
+        <li><strong>Export Data:</strong> downloads one backup file with all your data (reminders, habits, notes, budgets, checklists, priority queue, progress, Piggy Bank, trash, files) and settings (name, photo, dark mode, notification choices).</li>
         <li><strong>Import Data:</strong> choose a backup file. All current data and settings are replaced by the backup and the app reloads.</li>
         <li>Export regularly and before clearing browser data or changing your device. Use Import on the new device to restore everything.</li>
       </ul>
@@ -3126,14 +3310,34 @@ render();
           <label>
               SELECT MODE:
               <select id="calculatorMode">
-                <option value="normal">Normal Calculator</option>
-                <option value="age">Age Calculator</option>
-                <option value="date">Date Difference Calculator</option>
-                <option value="bmi">BMI Calculator</option>
-                <option value="eb">EB Calculator</option>
-                <option value="scientific" disabled>
-                  Scientific Calculator (WIP)
-                </option>
+                <optgroup label="Everyday">
+                  <option value="normal">Normal Calculator</option>
+                  <option value="age">Age Calculator</option>
+                  <option value="date">Date Difference Calculator</option>
+                  <option value="bmi">BMI Calculator</option>
+                  <option value="eb">EB Calculator</option>
+                </optgroup>
+                <optgroup label="Invest / Grow">
+                  <option value="sip">SIP Calculator</option>
+                  <option value="lumpsum">Lumpsum Calculator</option>
+                  <option value="ppf">PPF Calculator</option>
+                  <option value="pf">PF / EPF Calculator</option>
+                  <option value="fd">FD Calculator</option>
+                  <option value="rd">RD Calculator</option>
+                  <option value="swp">SWP Calculator</option>
+                  <option value="cagr">CAGR / Return</option>
+                </optgroup>
+                <optgroup label="Loans &amp; Tax">
+                  <option value="emi">EMI / Loan Calculator</option>
+                  <option value="si">Simple / Compound Interest</option>
+                  <option value="gst">GST Calculator</option>
+                  <option value="inflation">Inflation Calculator</option>
+                </optgroup>
+                <optgroup label="Shares">
+                  <option value="stockAvg">Stock Average</option>
+                  <option value="stockPL">Stock Profit / Loss</option>
+                </optgroup>
+                <option value="scientific" disabled>Scientific Calculator (WIP)</option>
               </select>
             </label>
           <div id="normalCalculator" class="calculator-mode">
@@ -3230,38 +3434,143 @@ render();
             <button id="calcBMIButton">Calculate BMI</button>
             <p id="bmiResult" style="margin-top: 8px; font-weight: 600;"></p>
           </div>
-          <div id="ebCalculator" class="calculator-mode hidden">
+          <div id="ebCalculator" class="calculator-mode hidden calc-panel">
             <h3>⚡ EB BILL CALCULATOR</h3>
+            <label>Consumer name / number (optional)<input type="text" id="ebConsumerName" placeholder="e.g., Home"></label>
+            <div class="row2">
+              <label>Old reading<input type="number" id="ebOldReading" placeholder="e.g., 1000"></label>
+              <label>New reading<input type="number" id="ebNewReading" placeholder="e.g., 1200"></label>
+            </div>
+            <label>Units consumed<input type="number" id="ebConsumedUnits" readonly placeholder="Auto from readings"></label>
+            <div class="form-actions"><button id="calcEbBtn" class="primary">Calculate</button></div>
+            <div id="ebResult" class="calc-result" aria-live="polite"></div>
+            <details class="form" style="margin-top:12px;">
+              <summary style="cursor:pointer;font-weight:700;">✏️ Edit EB tariff slabs</summary>
+              <p class="calc-muted">Edit the ₹/unit rate for each slab. Changes are saved automatically.</p>
+              <div style="overflow:auto;"><table class="list" style="min-width:340px;"><tbody id="ebTariffTable"></tbody></table></div>
+              <div class="form-actions" style="margin-top:8px;"><button id="resetSlabs" class="secondary" type="button">Reset default tariff</button></div>
+            </details>
+          </div>
 
-            <label>
-          CONSUMER NO / NAME
-          <input type="text" id="ebConsumerName" placeholder="Optional">
-        </label>
+          <div id="sipCalculator" class="calculator-mode hidden calc-panel">
+            <h3>📈 SIP Calculator</h3>
+            <label>Monthly investment (₹)<input type="number" id="sipAmount" min="0" placeholder="e.g., 5000"></label>
+            <div class="row2"><label>Expected return (% p.a.)<input type="number" id="sipRate" min="0" step="0.1" placeholder="e.g., 12"></label><label>Time period (years)<input type="number" id="sipYears" min="1" step="0.5" placeholder="e.g., 10"></label></div>
+            <label>Yearly step-up (%, optional)<input type="number" id="sipStepUp" min="0" step="0.1" placeholder="e.g., 10"></label>
+            <div class="form-actions"><button id="calcSipBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearSipBtn">Clear</button></div>
+            <div id="sipResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <label>
-          OLD EB READING
-          <input type="number" id="ebOldReading" placeholder="e.g., 1000">
-        </label>
+          <div id="lumpsumCalculator" class="calculator-mode hidden calc-panel">
+            <h3>💰 Lumpsum Calculator</h3>
+            <label>Total investment (₹)<input type="number" id="lumpAmount" min="0" placeholder="e.g., 100000"></label>
+            <div class="row2"><label>Expected return (% p.a.)<input type="number" id="lumpRate" min="0" step="0.1" placeholder="e.g., 12"></label><label>Time period (years)<input type="number" id="lumpYears" min="1" step="0.5" placeholder="e.g., 10"></label></div>
+            <div class="form-actions"><button id="calcLumpBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearLumpBtn">Clear</button></div>
+            <div id="lumpResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <label>
-          NEW EB READING
-          <input type="number" id="ebNewReading" placeholder="e.g., 1200">
-        </label>
+          <div id="ppfCalculator" class="calculator-mode hidden calc-panel">
+            <h3>🏦 PPF Calculator</h3>
+            <label>Yearly investment (₹)<input type="number" id="ppfAmount" min="500" max="150000" placeholder="Max 1,50,000 / year"></label>
+            <div class="row2"><label>Time period (years)<input type="number" id="ppfYears" min="15" max="50" value="15"></label><label>Interest rate (% p.a.)<input type="number" id="ppfRate" min="0" step="0.1" value="7.1"></label></div>
+            <p class="calc-muted">PPF has a 15-year lock-in (extendable in 5-year blocks). Rate is set by govt; edit if it changes.</p>
+            <div class="form-actions"><button id="calcPpfBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearPpfBtn">Clear</button></div>
+            <div id="ppfResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <label>
-          CONSUMED UNITS
-          <input type="number" id="ebConsumedUnits" placeholder="auto return" readonly>
-        </label>
+          <div id="pfCalculator" class="calculator-mode hidden calc-panel">
+            <h3>🧾 PF / EPF Calculator</h3>
+            <label>Monthly basic salary + DA (₹)<input type="number" id="pfBasic" min="0" placeholder="e.g., 25000"></label>
+            <div class="row2"><label>Your age (years)<input type="number" id="pfAge" min="18" max="58" value="25"></label><label>Retirement age<input type="number" id="pfRetire" min="40" max="70" value="58"></label></div>
+            <div class="row2"><label>Employee contribution (%)<input type="number" id="pfEmp" min="0" step="0.1" value="12"></label><label>Employer EPF share (%)<input type="number" id="pfEmpr" min="0" step="0.1" value="3.67"></label></div>
+            <div class="row2"><label>Expected salary growth (% p.a.)<input type="number" id="pfGrowth" min="0" step="0.1" value="5"></label><label>Interest rate (% p.a.)<input type="number" id="pfRate" min="0" step="0.1" value="8.25"></label></div>
+            <p class="calc-muted">Employer EPF share is usually 3.67% (rest goes to EPS). Edit rates to match your case.</p>
+            <div class="form-actions"><button id="calcPfBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearPfBtn">Clear</button></div>
+            <div id="pfResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <button id="calcEbBtn" class="primary">Calculate EB Bill</button>
+          <div id="fdCalculator" class="calculator-mode hidden calc-panel">
+            <h3>🏛️ FD Calculator</h3>
+            <label>Total investment (₹)<input type="number" id="fdAmount" min="0" placeholder="e.g., 100000"></label>
+            <div class="row2"><label>Interest rate (% p.a.)<input type="number" id="fdRate" min="0" step="0.01" placeholder="e.g., 6.5"></label><label>Time period (years)<input type="number" id="fdYears" min="0.1" step="0.1" placeholder="e.g., 5"></label></div>
+            <label>Compounding <select id="fdFreq"><option value="4">Quarterly</option><option value="12">Monthly</option><option value="2">Half-yearly</option><option value="1">Yearly</option></select></label>
+            <div class="form-actions"><button id="calcFdBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearFdBtn">Clear</button></div>
+            <div id="fdResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <h4>Editable Tariff Table</h4>
-            <p style="font-size:12px;opacity:.8;margin:4px 0 8px;">Up to 500 units: first 200 units free. Above 500 units: first 100 units free.</p>
-            <table id="ebTariffTable" style="width:100%;border-collapse:collapse;"></table>
+          <div id="rdCalculator" class="calculator-mode hidden calc-panel">
+            <h3>📥 RD Calculator</h3>
+            <label>Monthly deposit (₹)<input type="number" id="rdAmount" min="0" placeholder="e.g., 5000"></label>
+            <div class="row2"><label>Interest rate (% p.a.)<input type="number" id="rdRate" min="0" step="0.01" placeholder="e.g., 6.5"></label><label>Time period (years)<input type="number" id="rdYears" min="0.25" step="0.25" placeholder="e.g., 2"></label></div>
+            <div class="form-actions"><button id="calcRdBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearRdBtn">Clear</button></div>
+            <div id="rdResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <button id="resetSlabs" class="secondary" style="margin-top:8px;">Reset Slabs to Default</button>
+          <div id="swpCalculator" class="calculator-mode hidden calc-panel">
+            <h3>💸 SWP Calculator</h3>
+            <label>Total investment (₹)<input type="number" id="swpTotal" min="0" placeholder="e.g., 500000"></label>
+            <div class="row2"><label>Monthly withdrawal (₹)<input type="number" id="swpWithdraw" min="0" placeholder="e.g., 10000"></label><label>Expected return (% p.a.)<input type="number" id="swpRate" min="0" step="0.1" placeholder="e.g., 8"></label></div>
+            <label>Time period (years)<input type="number" id="swpYears" min="1" step="0.5" placeholder="e.g., 5"></label>
+            <div class="form-actions"><button id="calcSwpBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearSwpBtn">Clear</button></div>
+            <div id="swpResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
 
-            <p id="ebResult" style="margin-top:12px;font-weight:700;"></p>
+          <div id="cagrCalculator" class="calculator-mode hidden calc-panel">
+            <h3>📊 CAGR / Return</h3>
+            <label>Invested / start value (₹)<input type="number" id="cagrStart" min="0" placeholder="e.g., 100000"></label>
+            <div class="row2"><label>Final / current value (₹)<input type="number" id="cagrEnd" min="0" placeholder="e.g., 200000"></label><label>Time period (years)<input type="number" id="cagrYears" min="0.1" step="0.1" placeholder="e.g., 5"></label></div>
+            <div class="form-actions"><button id="calcCagrBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearCagrBtn">Clear</button></div>
+            <div id="cagrResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
+
+          <div id="emiCalculator" class="calculator-mode hidden calc-panel">
+            <h3>🏠 EMI / Loan Calculator</h3>
+            <label>Loan amount (₹)<input type="number" id="emiAmount" min="0" placeholder="e.g., 1000000"></label>
+            <div class="row2"><label>Interest rate (% p.a.)<input type="number" id="emiRate" min="0" step="0.01" placeholder="e.g., 9"></label><label>Tenure (years)<input type="number" id="emiYears" min="0.1" step="0.1" placeholder="e.g., 20"></label></div>
+            <div class="form-actions"><button id="calcEmiBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearEmiBtn">Clear</button></div>
+            <div id="emiResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
+
+          <div id="siCalculator" class="calculator-mode hidden calc-panel">
+            <h3>🧮 Simple / Compound Interest</h3>
+            <label>Principal amount (₹)<input type="number" id="siPrincipal" min="0" placeholder="e.g., 10000"></label>
+            <div class="row2"><label>Interest rate (% p.a.)<input type="number" id="siRate" min="0" step="0.01" placeholder="e.g., 8"></label><label>Time period (years)<input type="number" id="siYears" min="0.1" step="0.1" placeholder="e.g., 3"></label></div>
+            <label>Compounding (for CI) <select id="siFreq"><option value="1">Yearly</option><option value="2">Half-yearly</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></label>
+            <div class="form-actions"><button id="calcSiBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearSiBtn">Clear</button></div>
+            <div id="siResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
+
+          <div id="gstCalculator" class="calculator-mode hidden calc-panel">
+            <h3>🧾 GST Calculator</h3>
+            <label>Amount (₹)<input type="number" id="gstAmount" min="0" placeholder="e.g., 1000"></label>
+            <div class="row2"><label>GST rate (%) <select id="gstRate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option><option value="40">40%</option><option value="custom">Custom</option></select></label><label>Custom rate (%)<input type="number" id="gstCustom" min="0" step="0.1" placeholder="e.g., 9"></label></div>
+            <label>Type <select id="gstType"><option value="add">Add GST (exclusive → inclusive)</option><option value="remove">Remove GST (inclusive → exclusive)</option></select></label>
+            <div class="form-actions"><button id="calcGstBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearGstBtn">Clear</button></div>
+            <div id="gstResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
+
+          <div id="inflationCalculator" class="calculator-mode hidden calc-panel">
+            <h3>📉 Inflation Calculator</h3>
+            <label>Current amount (₹)<input type="number" id="infAmount" min="0" placeholder="e.g., 100000"></label>
+            <div class="row2"><label>Inflation rate (% p.a.)<input type="number" id="infRate" min="0" step="0.1" placeholder="e.g., 6"></label><label>Time period (years)<input type="number" id="infYears" min="1" step="0.5" placeholder="e.g., 10"></label></div>
+            <div class="form-actions"><button id="calcInfBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearInfBtn">Clear</button></div>
+            <div id="infResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
+          </div>
+
+          <div id="stockAvgCalculator" class="calculator-mode hidden calc-panel">
+            <h3>📈 Stock Average (Shares)</h3>
+            <div class="row2"><label>Buy price (₹)<input type="number" id="avgPrice" min="0" step="0.01" placeholder="e.g., 150"></label><label>Quantity<input type="number" id="avgQty" min="0" step="1" placeholder="e.g., 10"></label></div>
+            <div class="form-actions"><button id="addAvgBtn" class="primary">Add Entry</button><button type="button" class="secondary" id="clearAvgBtn">Clear All</button></div>
+            <div id="avgEntries" class="calc-muted" style="margin-top:8px;"></div>
+            <div id="avgResult" class="calc-result" aria-live="polite">Add your buy entries to see the average price.</div>
+          </div>
+
+          <div id="stockPLCalculator" class="calculator-mode hidden calc-panel">
+            <h3>💹 Stock Profit / Loss</h3>
+            <div class="row2"><label>Buy price (₹)<input type="number" id="plBuy" min="0" step="0.01" placeholder="e.g., 100"></label><label>Sell price (₹)<input type="number" id="plSell" min="0" step="0.01" placeholder="e.g., 120"></label></div>
+            <div class="row2"><label>Quantity<input type="number" id="plQty" min="0" step="1" placeholder="e.g., 50"></label><label>Charges (₹, optional)<input type="number" id="plCharges" min="0" step="0.01" placeholder="e.g., 20"></label></div>
+            <div class="form-actions"><button id="calcPlBtn" class="primary">Calculate</button><button type="button" class="secondary" id="clearPlBtn">Clear</button></div>
+            <div id="plResult" class="calc-result" aria-live="polite">Enter values and calculate.</div>
           </div>
         </div>
       </div>
@@ -3444,6 +3753,84 @@ render();
                         <option value="600">Extra Large</option>
                     </select>
           </div>
+        </div>
+      </div>
+      <div class="add-area" data-util="coin">
+        <button id="coinToggle" class="add-btn" aria-expanded="false">
+          🪙 FLIP COIN <span class="arrow">▼</span>
+        </button>
+        <div id="coinBox" class="form">
+          <div class="coin-stage">
+            <div id="coinVisual" class="coin-visual" aria-hidden="true">
+              <div class="coin-face coin-heads">H</div>
+              <div class="coin-face coin-tails">T</div>
+            </div>
+          </div>
+          <div id="coinResult" style="font-size:24px;font-weight:700;text-align:center;padding:8px 8px 4px;">Tap Flip</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button id="coinFlipBtn" class="primary" type="button">Flip Coin</button>
+            <button id="coinResetBtn" class="secondary" type="button">Reset</button>
+          </div>
+          <small id="coinMeta" style="display:block;text-align:center;opacity:.75;margin-top:10px;">Heads or Tails</small>
+        </div>
+      </div>
+      <div class="add-area" data-util="dice">
+        <button id="diceToggle" class="add-btn" aria-expanded="false">
+          🎲 DICE ROLL <span class="arrow">▼</span>
+        </button>
+        <div id="diceBox" class="form">
+          <div class="dice-stage">
+            <div id="diceVisual" class="dice-visual" aria-hidden="true">
+              <span id="diceResult" class="dice-face">🎲</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+            <button id="diceRollBtn" class="primary" type="button">Roll Dice</button>
+            <button id="diceResetBtn" class="secondary" type="button">Reset</button>
+          </div>
+          <small id="diceMeta" style="display:block;text-align:center;opacity:.75;margin-top:10px;">Rolls a number from 1 to 6</small>
+        </div>
+      </div>
+      <div class="add-area" data-util="random">
+        <button id="randomToggle" class="add-btn" aria-expanded="false">
+          🔢 RANDOM NUMBER <span class="arrow">▼</span>
+        </button>
+        <div id="randomBox" class="form">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <label style="flex:1;min-width:120px;">Min<input id="randMin" type="number" value="1"></label>
+            <label style="flex:1;min-width:120px;">Max<input id="randMax" type="number" value="100"></label>
+          </div>
+          <div id="randResult" style="font-size:32px;font-weight:700;text-align:center;padding:16px 8px;">?</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button id="randGenBtn" class="primary" type="button">Generate</button>
+            <button id="randResetBtn" class="secondary" type="button">Reset</button>
+          </div>
+          <small id="randMeta" style="display:block;text-align:center;opacity:.75;margin-top:10px;">Pick a random number in your range</small>
+        </div>
+      </div>
+      <div class="add-area" data-util="meditate">
+        <button id="meditateToggle" class="add-btn" aria-expanded="false">
+          🧘 MEDITATE <span class="arrow">▼</span>
+        </button>
+        <div id="meditateBox" class="form">
+          <div class="breath-wrap">
+            <div id="breathBubble" class="breath-bubble" aria-hidden="true">
+              <span id="breathPhase">Breathe</span>
+            </div>
+          </div>
+          <div id="meditateDisplay" style="font-size:34px;font-weight:700;text-align:center;padding:8px 8px 4px;">05:00</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="secondary med-preset" data-min="1">1 min</button>
+            <button type="button" class="secondary med-preset" data-min="3">3 min</button>
+            <button type="button" class="secondary med-preset" data-min="5">5 min</button>
+            <button type="button" class="secondary med-preset" data-min="10">10 min</button>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button id="medStartBtn" class="primary" type="button">Start</button>
+            <button id="medPauseBtn" class="secondary" type="button">Pause</button>
+            <button id="medResetBtn" class="secondary" type="button">Reset</button>
+          </div>
+          <small id="medMeta" style="display:block;text-align:center;opacity:.75;margin-top:10px;">Choose a time and breathe slowly.</small>
         </div>
       </div>
       <div class="add-area" data-util="history">
@@ -3826,6 +4213,8 @@ render();
             renderProgress(); break;
           case 'piggyBank':
             renderPiggyBank(); break;
+          case 'habits':
+            renderHabits(); renderHomeOverview(); break;
           case 'calories':
           case 'calBurn':
             renderCalories(); break;
@@ -3909,6 +4298,7 @@ render();
 
             // Setup custom category toggles based on appData
             if(byId('toggleReminders')) byId('toggleReminders').checked = appData.notifReminders;
+            if(byId('toggleHabits')) byId('toggleHabits').checked = appData.notifHabits !== false;
             if(byId('toggleNotes')) byId('toggleNotes').checked = appData.notifNotes;
             if(byId('toggleChecklist')) byId('toggleChecklist').checked = appData.notifChecklist;
             if(byId('toggleBudget')) byId('toggleBudget').checked = appData.notifBudget;
@@ -3957,6 +4347,7 @@ render();
           checklists: [],
           // NEW: Notification preferences
           notifReminders: true,
+          notifHabits: true,
           notifNotes: true,
           notifChecklist: true,
           notifBudget: true,
@@ -3974,7 +4365,8 @@ render();
           calculationHistory: [],
           trash: [],
           priceTracker: [],
-          priceSnapshots: {}
+          priceSnapshots: {},
+          habits: []
         };
 
        let appData = structuredClone(defaultData);
@@ -3985,8 +4377,10 @@ render();
          appData = raw && typeof raw === 'object' ? { ...defaultData, ...raw } : structuredClone(defaultData);
          if (!Array.isArray(appData.calculationHistory)) appData.calculationHistory = [];
          if (!Array.isArray(appData.trash)) appData.trash = [];
+         if (!Array.isArray(appData.habits)) appData.habits = [];
          // FIX for old users: ensure notification toggles exist
          if (appData.notifReminders === undefined) appData.notifReminders = true;
+         if (appData.notifHabits === undefined) appData.notifHabits = true;
          if (appData.notifNotes === undefined) appData.notifNotes = true;
          if (appData.notifChecklist === undefined) appData.notifChecklist = true;
          if (appData.notifBudget === undefined) appData.notifBudget = true;
@@ -4166,7 +4560,7 @@ render();
             }
             const backup = {
               app: BACKUP_APP,
-              version: '13.9.1',
+              version: '13.9.2',
               exportedAt: new Date().toISOString(),
               appData: await nrInline(appData),
               localStorage: ls
@@ -4336,7 +4730,7 @@ render();
           const list = byId('reminderList'); list.innerHTML = '';
             if(appData.reminders.length === 0){
             const li = document.createElement('li'); li.textContent='No reminders yet.'; li.style.opacity='0.7'; li.className='empty-state'; list.appendChild(li);
-            renderHomeReminders(); renderHomeNotes(); renderHomeCheck();renderHomeOverview(); return;
+            renderHomeReminders(); renderHomeNotes(); renderHomeCheck(); if(typeof renderHabits==='function') renderHabits(); renderHomeOverview(); return;
           }
           const frag = document.createDocumentFragment();
           const sortedReminders = [...appData.reminders].sort((a, b) => {
@@ -5028,7 +5422,8 @@ render();
         const NOTE_WP_RATIO = 19.5 / 9;
         function noteImageIsWallpaper(note, opts) {
           const isMM = !!(note && note.kind === 'mindmap' && note.mindmap);
-          return !isMM && !!opts && opts.format === 'wallpaper';
+          const isProgress = !!(note && note.kind === 'progress');
+          return !isMM && !isProgress && !!opts && opts.format === 'wallpaper';
         }
         function noteImageMinHeight(W, wp) {
           return Math.round(wp ? W * NOTE_WP_RATIO : W * 4 / 3);
@@ -5270,6 +5665,163 @@ render();
           return rowY;
         }
 
+        function loadImageFromDataUrl(data, type) {
+          return new Promise(resolve => {
+            if (!data || !/^image\//i.test(type || '')) return resolve(null);
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = data;
+          });
+        }
+
+        async function loadProgressStepImages(p) {
+          const steps = (p && Array.isArray(p.steps)) ? p.steps : [];
+          return Promise.all(steps.map(st => loadImageFromDataUrl(st && st.file && st.file.data, st && st.file && st.file.type)));
+        }
+
+        function progressImageFileName(p) {
+          const base = String((p && p.title) || 'progress').trim().replace(/[^0-9A-Za-z]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'progress';
+          const d = String((p && p.date) || '').replace(/[^0-9A-Za-z]+/g, '-').replace(/^-+|-+$/g, '');
+          return 'nothing-reminder-progress-' + base + (d ? '-' + d : '') + '.png';
+        }
+
+        function drawProgressImage(ctx, p, stepImages, PAD, contentW, y, measureOnly, opts) {
+          opts = noteImgOpts(opts);
+          const F = NOTE_IMG_FONTS[opts.font];
+          const mainSize = 15 * opts.size;
+          const smallSize = 13 * opts.size;
+          const titleSize = 24 * opts.size;
+          const lineH = 22 * opts.size;
+          const smallLineH = 18 * opts.size;
+          const ink = opts.ink;
+          const muted = noteRgba(ink, .62);
+          const accent = noteDesignColors(opts)[0];
+          const steps = (p && Array.isArray(p.steps)) ? p.steps : [];
+
+          // Title + total steps followed (no "Progress Tracker" label)
+          ctx.font = '700 ' + titleSize + 'px ' + F;
+          ctx.textAlign = 'left';
+          const titleLines = wrapNoteImageText(ctx, String(p.title || 'Untitled progress'), contentW);
+          if (!measureOnly) {
+            ctx.fillStyle = ink;
+            titleLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, PAD, y + k * Math.round(titleSize * 1.35)); });
+          }
+          y += Math.max(1, titleLines.length) * Math.round(titleSize * 1.35) + 8;
+
+          ctx.font = '400 ' + smallSize + 'px ' + F;
+          ctx.textAlign = 'left';
+          const meta = 'Total steps followed: ' + steps.length;
+          const metaLines = wrapNoteImageText(ctx, meta, contentW);
+          if (!measureOnly) {
+            ctx.fillStyle = muted;
+            metaLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, PAD, y + k * smallLineH); });
+          }
+          y += Math.max(1, metaLines.length) * smallLineH + 14;
+
+          if (!steps.length) {
+            ctx.font = '400 ' + mainSize + 'px ' + F;
+            ctx.textAlign = 'left';
+            const emptyLines = wrapNoteImageText(ctx, 'No steps yet.', contentW);
+            if (!measureOnly) { ctx.fillStyle = muted; emptyLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, PAD, y + k * lineH); }); }
+            y += Math.max(1, emptyLines.length) * lineH;
+            return y;
+          }
+
+          // Connected-dots timeline (same concept as app): left gutter + dot + vertical line
+          const gutter = 28;
+          const dotX = PAD + 7;
+          const dotR = 4.5;
+          const textX = PAD + gutter;
+          const textW = Math.max(60, contentW - gutter); // prevents overflow/bending by wrapping within available width
+          const lineX = dotX;
+          const stepStarts = [];
+
+          steps.forEach((st, i) => {
+            const stepTop = y;
+            stepStarts.push(stepTop);
+            let cy = y;
+
+            const text = String(st && st.text || '').trim();
+            if (text) {
+              ctx.font = '400 ' + mainSize + 'px ' + F;
+              ctx.textAlign = 'left';
+              const bodyLines = wrapNoteImageText(ctx, text, textW);
+              if (!measureOnly) {
+                ctx.fillStyle = ink;
+                bodyLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, textX, cy + k * lineH); });
+              }
+              cy += Math.max(1, bodyLines.length) * lineH + 4;
+            }
+
+            const when = String(st && st.createdAt || '').trim();
+            if (when) {
+              ctx.font = '400 ' + Math.max(10, 11 * opts.size) + 'px ' + F;
+              ctx.textAlign = 'left';
+              const whenLines = wrapNoteImageText(ctx, when, textW);
+              if (!measureOnly) {
+                ctx.fillStyle = muted;
+                whenLines.forEach((ln, k) => { if (ln) ctx.fillText(ln, textX, cy + k * smallLineH); });
+              }
+              cy += Math.max(1, whenLines.length) * smallLineH + 4;
+            }
+
+            const file = st && st.file;
+            const img = stepImages[i];
+            if (img) {
+              const maxW = textW;
+              const maxH = 420;
+              const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+              const iw = Math.max(1, Math.round(img.width * ratio));
+              const ih = Math.max(1, Math.round(img.height * ratio));
+              if (!measureOnly) ctx.drawImage(img, textX, cy, iw, ih);
+              cy += ih + 8;
+            } else if (file && file.name) {
+              const label = '📎 ' + file.name;
+              ctx.font = '400 ' + smallSize + 'px ' + F;
+              ctx.textAlign = 'left';
+              const fl = wrapNoteImageText(ctx, label, textW);
+              if (!measureOnly) { ctx.fillStyle = muted; fl.forEach((ln, k) => { if (ln) ctx.fillText(ln, textX, cy + k * smallLineH); }); }
+              cy += Math.max(1, fl.length) * smallLineH + 4;
+            }
+
+            // ensure step has visible height even if empty
+            if (cy === stepTop) cy = stepTop + lineH;
+
+            // draw dot for this step (after content measured so dot aligns to first line)
+            if (!measureOnly) {
+              ctx.fillStyle = accent;
+              ctx.beginPath();
+              ctx.arc(dotX, stepTop + (mainSize * 0.7), dotR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            st.__exportTop = stepTop;
+            st.__exportBottom = cy;
+            y = cy + 10;
+          });
+
+          // draw connecting vertical line through dots
+          if (!measureOnly && steps.length > 0) {
+            const firstTop = steps[0].__exportTop + (mainSize * 0.7);
+            const last = steps[steps.length - 1];
+            const lastTop = last.__exportTop + (mainSize * 0.7);
+            if (steps.length > 1) {
+              ctx.strokeStyle = noteRgba(ink, .22);
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(lineX, firstTop + dotR);
+              ctx.lineTo(lineX, lastTop - dotR);
+              ctx.stroke();
+            }
+          }
+
+          // cleanup temp props
+          steps.forEach(st => { delete st.__exportTop; delete st.__exportBottom; });
+          ctx.textAlign = 'left';
+          return y;
+        }
+
         // Draws the note on a canvas. When measureOnly is true nothing is painted and the
         // final Y (content height) is returned, so the canvas can be sized in one go.
         function drawNoteOnCanvas(ctx, note, fileImage, logoImage, totalHeight, measureOnly, opts) {
@@ -5308,9 +5860,11 @@ render();
           };
 
           const when = noteWhen(note);
-          if (when) drawText(when, smallFont, muted, 18 * opts.size, 10);
+          if (when && note.kind !== 'progress') drawText(when, smallFont, muted, 18 * opts.size, 10);
 
-          if (note.kind === 'mindmap' && note.mindmap) {
+          if (note.kind === 'progress' && note.progress) {
+            y = drawProgressImage(ctx, note.progress, (opts && opts.stepImages) || note._stepImages || [], PAD, contentW, y, measureOnly, opts);
+          } else if (note.kind === 'mindmap' && note.mindmap) {
             y = drawNoteMindMapImage(ctx, note.mindmap, PAD, contentW, y, measureOnly, opts);
           } else {
             const raw = String(note.text || '').replace(/^Created: [^\n]*\n*/, '');
@@ -5433,8 +5987,13 @@ render();
           opts = noteImgOpts(opts);
           const wp = noteImageIsWallpaper(note, opts);
           const W = noteImageWidth(note, opts);
-          opts = Object.assign(opts, { width: W });
-          const [img, logo] = await Promise.all([loadNoteImageFile(note), loadNoteLogo()]);
+          opts = Object.assign({}, opts, { width: W });
+          const [img, logo, stepImages] = await Promise.all([
+            loadNoteImageFile(note),
+            loadNoteLogo(),
+            (note && note.kind === 'progress') ? loadProgressStepImages(note.progress) : Promise.resolve([])
+          ]);
+          opts.stepImages = stepImages;
           const minHeight = noteImageMinHeight(W, wp);
           const probe = document.createElement('canvas').getContext('2d');
           const measured = drawNoteOnCanvas(probe, note, img, logo, 0, true, opts);
@@ -5452,7 +6011,7 @@ render();
             }
             scale *= 0.75;
           }
-          throw new Error('Could not create the note image.');
+          throw new Error('Could not create the image.');
         }
 
         function noteImageFileName(note) {
@@ -5492,10 +6051,44 @@ render();
           }
         }
 
+        async function shareProgressAsImage(index, opts) {
+          const p = (appData.progress || [])[index];
+          if (!p) return;
+          const exportNote = { kind: 'progress', progress: p, text: '', file: null };
+          try {
+            const qn = (NOTE_QUALITY[noteImgOpts(opts).quality] || {}).name || '';
+            if (/4K|8K|2K/.test(qn)) nrToast('Creating ' + qn.split(' ')[0] + ' image… please wait');
+            await nrPaint();
+            const blob = await buildNoteImageBlob(exportNote, opts);
+            const info = buildNoteImageBlob.lastInfo || {};
+            if (info.reduced) nrToast('Your phone could not make ' + qn.split(' ')[0] + ', saved ' + info.w + ' × ' + info.h + ' instead.');
+            const file = new File([blob], progressImageFileName(p), { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({ files: [file], title: 'Nothing Reminder progress', text: 'Shared from Nothing Reminder' });
+                nrToast('Progress image shared.');
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = file.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            nrToast('Progress image downloaded.');
+          } catch (err) {
+            console.warn('Progress image share failed:', err);
+            nrToast('Could not create the progress image. Please try again.', true);
+          }
+        }
+
         // ---------- Share dialog: preview + export customization ----------
         let notePreviewNote = null;
         let notePreviewImg = null;
         let notePreviewLogo = null;
+        let notePreviewStepImages = [];
         let notePreviewRaf = 0;
 
         function ensureNoteShareDialog() {
@@ -5709,9 +6302,11 @@ render();
           backdrop.querySelector('#nrShareCancel').addEventListener('click', closeNoteShareDialog);
           backdrop.querySelector('#nrShareGo').addEventListener('click', async () => {
             const idx = Number(backdrop.dataset.index);
+            const kind = backdrop.dataset.kind || 'note';
             const style = getNoteImgStyle();
             closeNoteShareDialog();
-            await shareNoteAsImage(idx, style);
+            if (kind === 'progress') await shareProgressAsImage(idx, style);
+            else await shareNoteAsImage(idx, style);
           });
           backdrop.addEventListener('mousedown', e => { if (e.target === backdrop) closeNoteShareDialog(); });
           return backdrop;
@@ -5727,8 +6322,15 @@ render();
           backdrop.querySelector('#nrLine').value = style.line;
           backdrop.querySelectorAll('[data-design]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.design === style.design)));
           const isMM = !!(notePreviewNote && notePreviewNote.kind === 'mindmap');
+          const isProgress = !!(notePreviewNote && notePreviewNote.kind === 'progress');
+          const title = backdrop.querySelector('#nrShareTitle');
+          const sub = backdrop.querySelector('.nr-dialog-sub');
+          if (title) title.textContent = isProgress ? 'Share progress as image' : 'Share note as image';
+          if (sub) sub.textContent = isProgress
+            ? 'Live preview — pick a style, then share. Progress name, total steps and every step are included. The app-logo footer always stays fixed.'
+            : 'Live preview — pick a style, then share. The app-logo footer always stays fixed.';
           backdrop.querySelectorAll('.nr-mm-only').forEach(el => { el.style.display = isMM ? '' : 'none'; });
-          backdrop.querySelectorAll('.nr-note-only').forEach(el => { el.style.display = isMM ? 'none' : ''; });
+          backdrop.querySelectorAll('.nr-note-only').forEach(el => { el.style.display = (isMM || isProgress) ? 'none' : ''; });
           backdrop.querySelectorAll('[data-format]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.format === style.format)));
           backdrop.querySelector('#nrSize').value = String(Math.round(style.size * 100));
           backdrop.querySelector('#nrSizeVal').textContent = Math.round(style.size * 100) + '%';
@@ -5751,7 +6353,7 @@ render();
           const baseOpts = noteImgOpts(getNoteImgStyle());
           const wp = noteImageIsWallpaper(notePreviewNote, baseOpts);
           const W = noteImageWidth(notePreviewNote, baseOpts);
-          const opts = Object.assign(baseOpts, { width: W });
+          const opts = Object.assign({}, baseOpts, { width: W, stepImages: notePreviewStepImages });
           const probe = canvas.getContext('2d');
           const measured = drawNoteOnCanvas(probe, notePreviewNote, notePreviewImg, notePreviewLogo, 0, true, opts);
           const minHeight = noteImageMinHeight(W, wp);
@@ -5783,9 +6385,31 @@ render();
           const note = appData.notes[index];
           if (!note) return;
           const backdrop = ensureNoteShareDialog();
+          backdrop.dataset.kind = 'note';
           backdrop.dataset.index = String(index);
           notePreviewNote = note;
+          notePreviewStepImages = [];
           [notePreviewImg, notePreviewLogo] = await Promise.all([loadNoteImageFile(note), loadNoteLogo()]);
+          syncNoteShareControls();
+          const canvas = backdrop.querySelector('#nrSharePreview');
+          canvas.width = 2; canvas.height = 2;
+          backdrop._prevFocus = document.activeElement;
+          backdrop.classList.add('open');
+          document.body.classList.add('nr-dialog-open');
+          renderNoteSharePreview();
+          const go = backdrop.querySelector('#nrShareGo');
+          if (go) setTimeout(() => { try { go.focus(); } catch (e) {} }, 30);
+        }
+
+        async function openProgressShareDialog(index) {
+          const p = (appData.progress || [])[index];
+          if (!p) return;
+          const backdrop = ensureNoteShareDialog();
+          backdrop.dataset.kind = 'progress';
+          backdrop.dataset.index = String(index);
+          notePreviewNote = { kind: 'progress', progress: p, text: '', file: null };
+          [notePreviewStepImages, notePreviewLogo] = await Promise.all([loadProgressStepImages(p), loadNoteLogo()]);
+          notePreviewImg = null;
           syncNoteShareControls();
           const canvas = backdrop.querySelector('#nrSharePreview');
           canvas.width = 2; canvas.height = 2;
@@ -7295,6 +7919,8 @@ render();
             renderPiggyBank();
           }
 
+          if (pageId === 'habits') { renderHabits(); }
+
           // Special handling for the notifications page
           if (pageId === 'notifications') {
             renderNotificationPage();
@@ -7638,21 +8264,18 @@ render();
                 function switchCalculatorMode() {
                   const mode = byId('calculatorMode').value;
                   document.querySelectorAll('.calculator-mode').forEach(el => el.classList.add('hidden'));
-
-                  if (mode === 'normal') {
-                    byId('normalCalculator').classList.remove('hidden');
-                  } else if (mode === 'age') {
-                    byId('ageCalculator').classList.remove('hidden');
-                  } else if (mode === 'date') {
-                    byId('dateCalculator').classList.remove('hidden');
+                  const map = {
+                    normal:'normalCalculator', age:'ageCalculator', date:'dateCalculator', bmi:'bmiCalculator', eb:'ebCalculator',
+                    sip:'sipCalculator', lumpsum:'lumpsumCalculator', ppf:'ppfCalculator', pf:'pfCalculator', fd:'fdCalculator',
+                    rd:'rdCalculator', swp:'swpCalculator', cagr:'cagrCalculator', emi:'emiCalculator', si:'siCalculator',
+                    gst:'gstCalculator', inflation:'inflationCalculator', stockAvg:'stockAvgCalculator', stockPL:'stockPLCalculator'
+                  };
+                  const id = map[mode];
+                  if (id) {
+                    const el = byId(id);
+                    if (el) el.classList.remove('hidden');
+                    if (mode === 'eb') renderEbTable();
                   }
-                    else if (mode === 'bmi') {
-                    byId('bmiCalculator').classList.remove('hidden');
-                  }
-                    else if (mode === "eb") {
-                    document.getElementById("ebCalculator").classList.remove("hidden");
-                    renderEbTable(); // Load editable tariff table
-                }
                   // Reset history index when mode changes
                   editingHistoryIndex = null;
                   }
@@ -8023,6 +8646,7 @@ render();
                   utilities: 'utilities',
                   priceTracker: 'utilities',
                   checklists: 'Check',
+                  habits: 'habits',
                   notes: 'notes',
                   reminders: 'reminders',
                   calBurn: 'calories'
@@ -8048,6 +8672,7 @@ render();
               }
 
                 // New delete versions
+                function deleteHabit(i){ if(!appData.habits || !appData.habits[i]) return; moveToTrash('habits', appData.habits[i], i); renderHabits(); renderHomeOverview(); }
                 function deleteReminder(i){ moveToTrash('reminders', appData.reminders[i], i); renderReminders(); renderHomeReminders(); }
                 function deleteNote(i){ moveToTrash('notes', appData.notes[i], i); renderNotes(); renderHomeNotes(); }
                 function deleteBudget(i){ moveToTrash('budget', appData.budget[i], i); renderBudgets(); renderHomeBudgets(); }
@@ -8246,9 +8871,15 @@ render();
                     right.style.display = 'flex'; right.style.alignItems = 'center';
                     const editBtn = document.createElement('button'); editBtn.className = 'icon-small'; editBtn.textContent = '✏️'; editBtn.title = 'Edit';
                     editBtn.addEventListener('click', () => editProgress(pi));
+                    const shareBtn = document.createElement('button');
+                    shareBtn.className = 'icon-small share-note-btn';
+                    shareBtn.title = 'Share progress as image';
+                    shareBtn.setAttribute('aria-label', 'Share progress as image');
+                    shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6.5h14V13"/></svg>';
+                    shareBtn.addEventListener('click', () => openProgressShareDialog(pi));
                     const delBtn = document.createElement('button'); delBtn.className = 'icon-small'; delBtn.textContent = '🗑️'; delBtn.title = 'Delete';
                     delBtn.addEventListener('click', () => deleteProgress(pi));
-                    right.append(editBtn, delBtn);
+                    right.append(editBtn, shareBtn, delBtn);
 
                     li.append(left, right);
                     frag.appendChild(li);
@@ -10219,6 +10850,480 @@ render();
                 byId('calculateAgeBtn').addEventListener('click', calculateAge);
                 byId('calculateDateDiffBtn').addEventListener('click', calculateDateDifference);
 
+
+                // ---------- Habit Tracker ----------
+                function habitTodayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+                function habitDateKey(date){ return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'); }
+                function habitParseKey(key){ const p=String(key||'').split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); }
+                function habitIsDue(h, date){
+                  const d = (date||new Date()).getDay();
+                  const f = h.freq || 'daily';
+                  if (f === 'daily') return true;
+                  if (f === 'weekdays') return d>=1 && d<=5;
+                  if (f === 'weekly') return d === Number(h.weekday ?? 1);
+                  if (f === 'custom') return Array.isArray(h.days) ? h.days.includes(d) : true;
+                  return true;
+                }
+                function habitDoneOn(h, key){ const v = h.log && h.log[key]; return Number(v||0) >= Math.max(1, Number(h.target||1)); }
+                function habitCountOn(h, key){ return Number((h.log && h.log[key])||0); }
+                function habitStreak(h){
+                  let streak=0; const cur=new Date(); cur.setHours(0,0,0,0);
+                  // if not done today but today is due, start from yesterday; if not due today, start from yesterday
+                  const todayKey=habitDateKey(cur);
+                  if (!(habitIsDue(h,cur) && habitDoneOn(h,todayKey))) cur.setDate(cur.getDate()-1);
+                  for(let i=0;i<3660;i++){
+                    const key=habitDateKey(cur);
+                    if(habitIsDue(h,cur)){
+                      if(habitDoneOn(h,key)) streak++; else break;
+                    }
+                    cur.setDate(cur.getDate()-1);
+                  }
+                  return streak;
+                }
+                function habitBestStreak(h){
+                  // compute over last 365 days window for speed
+                  const keys = Object.keys((h&&h.log)||{}).sort();
+                  if(!keys.length) return habitStreak(h);
+                  // walk last 400 days
+                  let best=0, curStreak=0; const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-400);
+                  const end=new Date(); end.setHours(0,0,0,0);
+                  for(; d<=end; d.setDate(d.getDate()+1)){
+                    if(!habitIsDue(h,d)) continue;
+                    if(habitDoneOn(h, habitDateKey(d))){ curStreak++; if(curStreak>best) best=curStreak; }
+                    else curStreak=0;
+                  }
+                  return best;
+                }
+                let habitRange = 7;
+                function habitHistory(h, days){
+                  const out=[]; const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(days-1));
+                  for(let i=0;i<days;i++){
+                    const key=habitDateKey(d); const due=habitIsDue(h,d); const done=habitDoneOn(h,key);
+                    out.push({key, due, done, label:['S','M','T','W','T','F','S'][d.getDay()], today:i===days-1});
+                    d.setDate(d.getDate()+1);
+                  }
+                  return out;
+                }
+                function renderHabits(){
+                  const list = byId('habitList'); if(!list) return;
+                  list.innerHTML='';
+                  document.querySelectorAll('.habit-range').forEach(b=>b.classList.toggle('primary', Number(b.dataset.range)===habitRange));
+                  const habits = Array.isArray(appData.habits) ? appData.habits : (appData.habits=[]);
+                  if(!habits.length){
+                    const li=document.createElement('li'); li.textContent='No habits yet. Add one to start a streak.'; li.style.padding='8px'; list.appendChild(li); return;
+                  }
+                  const todayKey = habitTodayKey();
+                  habits.forEach((h, i) => {
+                    if(!h.log) h.log={};
+                    const li=document.createElement('li');
+                    li.style.display='block'; li.style.padding='10px 8px';
+                    const dueToday = habitIsDue(h, new Date());
+                    const doneToday = habitDoneOn(h, todayKey);
+                    const countToday = habitCountOn(h, todayKey);
+                    const target = Math.max(1, Number(h.target||1));
+                    const streak = habitStreak(h);
+                    const best = Math.max(streak, habitBestStreak(h));
+                    const hist = habitHistory(h, habitRange);
+                    const doneN = hist.filter(x=>x.due && x.done).length;
+                    const dueN = hist.filter(x=>x.due).length;
+                    const pct = dueN? Math.round(doneN/dueN*100):0;
+
+                    const top=document.createElement('div'); top.className='habit-row';
+                    const left=document.createElement('div'); left.style.flex='1'; left.style.minWidth='0';
+                    const name=document.createElement('div'); name.className='habit-name'; name.textContent = h.name || 'Habit';
+                    const meta=document.createElement('div'); meta.className='habit-meta';
+                    const freqLabel = h.freq==='weekdays'?'Weekdays':h.freq==='weekly'?'Weekly':h.freq==='custom'?'Custom days':'Daily';
+                    meta.textContent = freqLabel + ' · target ' + target + (h.time?(' · '+h.time):'') + ' · streak ' + streak + ' / best ' + best + ' · ' + habitRange + '-day ' + pct + '%';
+                    const dots=document.createElement('div'); dots.className='habit-dots';
+                    hist.forEach(d=>{
+                      const s=document.createElement('button'); s.type='button';
+                      s.className='habit-dot ' + (d.done?'done':(d.due?'miss':'')) + (d.today?' today':'');
+                      s.disabled = !d.due;
+                      s.setAttribute('aria-label', d.key + (d.done?' done':(d.due?' missed':' not scheduled')));
+                      s.title = d.key + (d.done?' done (tap to clear)':(d.due?' missed (tap to mark done)':' not scheduled'));
+                      s.addEventListener('click', () => {
+                        if(!d.due) return;
+                        if(!h.log) h.log={};
+                        h.log[d.key] = habitDoneOn(h, d.key) ? 0 : target;
+                        saveAll(); renderHabits(); renderHomeOverview();
+                      });
+                      dots.appendChild(s);
+                    });
+                    const prog=document.createElement('div'); prog.className='habit-progress'; const bar=document.createElement('span'); bar.style.width=Math.min(100,(countToday/target)*100)+'%'; prog.appendChild(bar);
+                    left.appendChild(name); left.appendChild(meta); left.appendChild(dots); left.appendChild(prog);
+
+                    const actions=document.createElement('div'); actions.className='habit-actions';
+                    if(target>1 && dueToday){
+                      const inc=document.createElement('button'); inc.type='button'; inc.className='icon-small'; inc.textContent='+1'; inc.title='Add one to today';
+                      inc.addEventListener('click', ()=>{ if(!h.log) h.log={}; h.log[todayKey] = Math.min(target, countToday+1); saveAll(); renderHabits(); renderHomeOverview(); });
+                      actions.appendChild(inc);
+                    }
+                    const check=document.createElement('button'); check.type='button'; check.className='habit-check' + (doneToday?' done':''); check.setAttribute('aria-label','Mark habit done for today');
+                    check.textContent = doneToday ? '✓' : '';
+                    check.disabled = !dueToday;
+                    check.title = dueToday ? (doneToday ? 'Completed today (tap to undo)' : 'Mark today done') : 'Not scheduled today';
+                    check.addEventListener('click', () => {
+                      const key = habitTodayKey();
+                      if(!h.log) h.log={};
+                      if(habitDoneOn(h,key)) { h.log[key] = 0; }
+                      else { h.log[key] = Math.max(1, Number(h.target||1)); }
+                      saveAll(); renderHabits(); renderHomeOverview();
+                    });
+
+                    const editBtn=document.createElement('button'); editBtn.type='button'; editBtn.className='icon-small'; editBtn.title='Edit'; editBtn.textContent='✏️';
+                    editBtn.addEventListener('click', ()=> openHabitForEdit(i));
+                    const delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='icon-small'; delBtn.title='Delete'; delBtn.textContent='🗑️';
+                    delBtn.addEventListener('click', ()=> deleteHabit(i));
+
+                    actions.appendChild(check); actions.appendChild(editBtn); actions.appendChild(delBtn);
+                    top.appendChild(left); top.appendChild(actions);
+                    li.appendChild(top);
+
+                    const small=document.createElement('div'); small.className='habit-meta';
+                    small.textContent = dueToday ? ('Today: '+Math.min(countToday,target)+'/'+target+(doneToday?' (done)':'')) : 'Today: not scheduled';
+                    li.appendChild(small);
+                    list.appendChild(li);
+                  });
+                }
+
+                let editingHabitIndex = null;
+                function clearHabitForm(){
+                  editingHabitIndex=null;
+                  byId('habitName').value=''; byId('habitFreq').value='daily'; byId('habitTarget').value='1'; byId('habitTime').value='';
+                  document.querySelectorAll('.habit-day').forEach(cb=>{ cb.checked = ['1','2','3','4','5'].includes(cb.value); });
+                  byId('habitDaysWrap').style.display='none';
+                }
+                function openHabitForEdit(i){
+                  const h = (appData.habits||[])[i]; if(!h) return;
+                  editingHabitIndex=i;
+                  byId('habitName').value=h.name||''; byId('habitFreq').value=h.freq||'daily'; byId('habitTarget').value=h.target||1; byId('habitTime').value=h.time||'';
+                  const showDays = (byId('habitFreq').value==='custom'); byId('habitDaysWrap').style.display=showDays?'block':'none';
+                  const days = Array.isArray(h.days)?h.days:[1,2,3,4,5];
+                  document.querySelectorAll('.habit-day').forEach(cb=>{ cb.checked = days.includes(Number(cb.value)); });
+                  showForm(byId('habitFormContainer'));
+                  byId('showAddHabitBtn').classList.add('open');
+                  byId('showAddHabitBtn').setAttribute('aria-expanded', 'true');
+                  const list = byId('habitList'); if(list && !list.classList.contains('visible')) toggleCollapse(list, byId('viewHabitsToggle'));
+                  if(byId('habitRangeWrap')) byId('habitRangeWrap').style.display = 'flex';
+                  byId('habitName').focus();
+                }
+                function saveHabit(){
+                  const name = byId('habitName').value.trim();
+                  const freq = byId('habitFreq').value;
+                  const target = Math.max(1, parseInt(byId('habitTarget').value,10) || 1);
+                  const time = byId('habitTime').value || '';
+                  if(!name){ alert('Please enter a habit name.'); return; }
+                  const days = Array.from(document.querySelectorAll('.habit-day:checked')).map(cb=>Number(cb.value));
+                  const habit = { id: (editingHabitIndex!=null && appData.habits[editingHabitIndex] && appData.habits[editingHabitIndex].id) || ('h_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)), name, freq, target, time, days: freq==='custom'?days:(freq==='weekdays'?[1,2,3,4,5]:[0,1,2,3,4,5,6]), weekday: 1, log: (editingHabitIndex!=null && appData.habits[editingHabitIndex] && appData.habits[editingHabitIndex].log) || {}, createdAt: (editingHabitIndex!=null && appData.habits[editingHabitIndex] && appData.habits[editingHabitIndex].createdAt) || new Date().toISOString() };
+                  if(!Array.isArray(appData.habits)) appData.habits=[];
+                  if(editingHabitIndex!=null && appData.habits[editingHabitIndex]) appData.habits[editingHabitIndex]=habit; else appData.habits.push(habit);
+                  saveAll(); renderHabits(); renderHomeOverview();
+                  hideForm(byId('habitFormContainer')); clearHabitForm();
+                  byId('showAddHabitBtn').classList.remove('open');
+                  byId('showAddHabitBtn').setAttribute('aria-expanded', 'false');
+                  if(!byId('habitList').classList.contains('visible')) toggleCollapse(byId('habitList'), byId('viewHabitsToggle'));
+                  if(byId('habitRangeWrap')) byId('habitRangeWrap').style.display = 'flex';
+                }
+                // ---- New calculators ----
+                const inr = n => '₹' + Number(n||0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+                const inr0 = n => '₹' + Math.round(Number(n||0)).toLocaleString('en-IN');
+                const num = (id) => { const v = parseFloat((byId(id)?.value ?? '').toString()); return isFinite(v) ? v : NaN; };
+                const setRes = (id, html) => { const el = byId(id); if (el) el.innerHTML = html; };
+                const clr = (ids, resId, msg) => ids.forEach(id=>{ const el=byId(id); if(!el) return; if(el.tagName==='SELECT') el.selectedIndex=0; else el.value=''; }) || setRes(resId, msg);
+
+                byId('calcSipBtn').addEventListener('click', () => {
+                  const P=num('sipAmount'), r=num('sipRate'), yrs=num('sipYears'), step=num('sipStepUp');
+                  if(!(P>0)||!(r>=0)||!(yrs>0)){ setRes('sipResult','Enter a valid monthly amount, return rate and years.'); return; }
+                  const months=Math.round(yrs*12);
+                  let total=0, invested=0, monthly=P;
+                  for(let m=1;m<=months;m++){
+                    total = (total + monthly) * (1 + r/100/12);
+                    invested += monthly;
+                    if(step>0 && m%12===0) monthly = monthly * (1 + step/100);
+                  }
+                  const gain = total - invested;
+                  setRes('sipResult', '<b>Maturity value:</b> '+inr0(total)+'<br><b>Invested:</b> '+inr0(invested)+'<br><b>Est. returns:</b> '+inr0(gain));
+                });
+                byId('clearSipBtn').addEventListener('click', ()=>clr(['sipAmount','sipRate','sipYears','sipStepUp'],'sipResult','Enter values and calculate.'));
+
+                byId('calcLumpBtn').addEventListener('click', () => {
+                  const P=num('lumpAmount'), r=num('lumpRate'), yrs=num('lumpYears');
+                  if(!(P>0)||!(r>=0)||!(yrs>0)){ setRes('lumpResult','Enter a valid amount, return rate and years.'); return; }
+                  const total = P * Math.pow(1 + r/100, yrs);
+                  setRes('lumpResult','<b>Maturity value:</b> '+inr0(total)+'<br><b>Invested:</b> '+inr0(P)+'<br><b>Est. returns:</b> '+inr0(total-P));
+                });
+                byId('clearLumpBtn').addEventListener('click', ()=>clr(['lumpAmount','lumpRate','lumpYears'],'lumpResult','Enter values and calculate.'));
+
+                byId('calcPpfBtn').addEventListener('click', () => {
+                  const yearly=num('ppfAmount'), yrs=num('ppfYears'), r=num('ppfRate');
+                  if(!(yearly>=500)||!(yrs>=15)||!(r>=0)){ setRes('ppfResult','Enter yearly deposit (min ₹500), tenure (15+ years) and rate.'); return; }
+                  if(yearly>150000){ setRes('ppfResult','PPF yearly deposit cannot exceed ₹1,50,000.'); return; }
+                  let bal=0; for(let i=0;i<yrs;i++){ bal = (bal + yearly) * (1 + r/100); }
+                  const invested = yearly*yrs;
+                  setRes('ppfResult','<b>Maturity value:</b> '+inr0(bal)+'<br><b>Invested:</b> '+inr0(invested)+'<br><b>Interest earned:</b> '+inr0(bal-invested)+'<br><span class="calc-muted">Tenure: '+yrs+' years @ '+r+'% p.a. (compounded yearly)</span>');
+                });
+                byId('clearPpfBtn').addEventListener('click', ()=>{ ['ppfAmount'].forEach(id=>byId(id).value=''); byId('ppfYears').value='15'; byId('ppfRate').value='7.1'; setRes('ppfResult','Enter values and calculate.'); });
+
+                byId('calcPfBtn').addEventListener('click', () => {
+                  let basic=num('pfBasic'), age=num('pfAge'), retire=num('pfRetire'), emp=num('pfEmp'), empr=num('pfEmpr'), growth=num('pfGrowth'), rate=num('pfRate');
+                  if(!(basic>0)||!(age>=18)||!(retire>age)||!(rate>=0)){ setRes('pfResult','Enter valid salary, ages and rates.'); return; }
+                  const months=Math.round((retire-age)*12);
+                  let bal=0, contrib=0;
+                  for(let m=1;m<=months;m++){
+                    const monthly = basic * ((emp+empr)/100);
+                    bal = (bal + monthly) * (1 + rate/100/12);
+                    contrib += monthly;
+                    if(m%12===0) basic = basic * (1 + (isFinite(growth)?growth:0)/100);
+                  }
+                  setRes('pfResult','<b>Retirement corpus:</b> '+inr0(bal)+'<br><b>Your + employer contribution:</b> '+inr0(contrib)+'<br><b>Interest earned:</b> '+inr0(bal-contrib)+'<br><span class="calc-muted">Period: '+(retire-age)+' years ('+months+' months)</span>');
+                });
+                byId('clearPfBtn').addEventListener('click', ()=>{ ['pfBasic','pfAge'].forEach(id=>byId(id).value=''); byId('pfRetire').value='58'; byId('pfEmp').value='12'; byId('pfEmpr').value='3.67'; byId('pfGrowth').value='5'; byId('pfRate').value='8.25'; setRes('pfResult','Enter values and calculate.'); });
+
+                byId('calcFdBtn').addEventListener('click', () => {
+                  const P=num('fdAmount'), r=num('fdRate'), yrs=num('fdYears'), n=num('fdFreq');
+                  if(!(P>0)||!(r>=0)||!(yrs>0)||!(n>0)){ setRes('fdResult','Enter valid amount, rate, tenure and compounding.'); return; }
+                  const total = P * Math.pow(1 + r/100/n, n*yrs);
+                  setRes('fdResult','<b>Maturity value:</b> '+inr0(total)+'<br><b>Invested:</b> '+inr0(P)+'<br><b>Interest earned:</b> '+inr0(total-P));
+                });
+                byId('clearFdBtn').addEventListener('click', ()=>{ ['fdAmount','fdRate','fdYears'].forEach(id=>byId(id).value=''); byId('fdFreq').value='4'; setRes('fdResult','Enter values and calculate.'); });
+
+                byId('calcRdBtn').addEventListener('click', () => {
+                  const P=num('rdAmount'), r=num('rdRate'), yrs=num('rdYears');
+                  if(!(P>0)||!(r>=0)||!(yrs>0)){ setRes('rdResult','Enter valid monthly deposit, rate and years.'); return; }
+                  const months=Math.round(yrs*12); const i=r/100/12; let total=0;
+                  for(let m=0;m<months;m++){ total += P * Math.pow(1+i, months-m); }
+                  const invested=P*months;
+                  setRes('rdResult','<b>Maturity value:</b> '+inr0(total)+'<br><b>Invested:</b> '+inr0(invested)+'<br><b>Interest earned:</b> '+inr0(total-invested)+'<br><span class="calc-muted">Months: '+months+' (monthly compounding)</span>');
+                });
+                byId('clearRdBtn').addEventListener('click', ()=>clr(['rdAmount','rdRate','rdYears'],'rdResult','Enter values and calculate.'));
+
+                byId('calcSwpBtn').addEventListener('click', () => {
+                  let total=num('swpTotal'); const w=num('swpWithdraw'), r=num('swpRate'), yrs=num('swpYears');
+                  if(!(total>0)||!(w>=0)||!(r>=0)||!(yrs>0)){ setRes('swpResult','Enter valid values.'); return; }
+                  const months=Math.round(yrs*12); let withdrawn=0;
+                  for(let m=1;m<=months && total>0;m++){ total = total * (1 + r/100/12); const take=Math.min(w,total); total -= take; withdrawn += take; }
+                  setRes('swpResult','<b>Final value:</b> '+inr0(Math.max(0,total))+'<br><b>Total withdrawn:</b> '+inr0(withdrawn)+'<br><span class="calc-muted">'+(total<=0?'<b style="color:#b3261e;">Corpus exhausted during this period.</b>':'Corpus lasted the full period.')+'</span>');
+                });
+                byId('clearSwpBtn').addEventListener('click', ()=>clr(['swpTotal','swpWithdraw','swpRate','swpYears'],'swpResult','Enter values and calculate.'));
+
+                byId('calcCagrBtn').addEventListener('click', () => {
+                  const start=num('cagrStart'), end=num('cagrEnd'), yrs=num('cagrYears');
+                  if(!(start>0)||!(end>0)||!(yrs>0)){ setRes('cagrResult','Enter valid start value, end value and years.'); return; }
+                  const cagr=(Math.pow(end/start, 1/yrs)-1)*100; const abs=((end-start)/start)*100;
+                  setRes('cagrResult','<b>CAGR:</b> '+cagr.toFixed(2)+'% p.a.<br><b>Absolute return:</b> '+abs.toFixed(2)+'%<br><b>Gain:</b> '+inr0(end-start));
+                });
+                byId('clearCagrBtn').addEventListener('click', ()=>clr(['cagrStart','cagrEnd','cagrYears'],'cagrResult','Enter values and calculate.'));
+
+                byId('calcEmiBtn').addEventListener('click', () => {
+                  const P=num('emiAmount'), annual=num('emiRate'), yrs=num('emiYears');
+                  if(!(P>0)||!(annual>=0)||!(yrs>0)){ setRes('emiResult','Enter valid loan amount, rate and tenure.'); return; }
+                  const n=Math.round(yrs*12); const r=annual/100/12;
+                  const emi = r===0 ? P/n : (P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+                  const total=emi*n; const interest=total-P;
+                  setRes('emiResult','<b>Monthly EMI:</b> '+inr0(emi)+'<br><b>Principal:</b> '+inr0(P)+'<br><b>Total interest:</b> '+inr0(interest)+'<br><b>Total payment:</b> '+inr0(total));
+                });
+                byId('clearEmiBtn').addEventListener('click', ()=>clr(['emiAmount','emiRate','emiYears'],'emiResult','Enter values and calculate.'));
+
+                byId('calcSiBtn').addEventListener('click', () => {
+                  const P=num('siPrincipal'), r=num('siRate'), t=num('siYears'), n=num('siFreq');
+                  if(!(P>0)||!(r>=0)||!(t>0)||!(n>0)){ setRes('siResult','Enter valid principal, rate and time.'); return; }
+                  const si = P*r*t/100; const ciTotal = P*Math.pow(1 + r/100/n, n*t); const ci = ciTotal-P;
+                  setRes('siResult','<b>Simple interest:</b> '+inr0(si)+' (Total '+inr0(P+si)+')<br><b>Compound interest:</b> '+inr0(ci)+' (Total '+inr0(ciTotal)+')<br><span class="calc-muted">CI compounded '+({1:'yearly',2:'half-yearly',4:'quarterly',12:'monthly'}[n]||'')+'.</span>');
+                });
+                byId('clearSiBtn').addEventListener('click', ()=>{ ['siPrincipal','siRate','siYears'].forEach(id=>byId(id).value=''); byId('siFreq').value='1'; setRes('siResult','Enter values and calculate.'); });
+
+                byId('calcGstBtn').addEventListener('click', () => {
+                  const amount=num('gstAmount'); const rateSel=byId('gstRate').value; const rate = rateSel==='custom'?num('gstCustom'):parseFloat(rateSel);
+                  const type=byId('gstType').value;
+                  if(!(amount>=0)||!(rate>=0)){ setRes('gstResult','Enter a valid amount and GST rate.'); return; }
+                  let net,gst,gross;
+                  if(type==='add'){ net=amount; gst=amount*rate/100; gross=net+gst; }
+                  else { gross=amount; net=amount/(1+rate/100); gst=gross-net; }
+                  setRes('gstResult','<b>Net amount:</b> '+inr(net)+'<br><b>GST ('+rate+'%):</b> '+inr(gst)+'<br><b>Gross amount:</b> '+inr(gross));
+                });
+                byId('clearGstBtn').addEventListener('click', ()=>{ byId('gstAmount').value=''; byId('gstRate').value='18'; byId('gstCustom').value=''; byId('gstType').value='add'; setRes('gstResult','Enter values and calculate.'); });
+
+                byId('calcInfBtn').addEventListener('click', () => {
+                  const amount=num('infAmount'), rate=num('infRate'), yrs=num('infYears');
+                  if(!(amount>0)||!(rate>=0)||!(yrs>0)){ setRes('infResult','Enter valid amount, inflation rate and years.'); return; }
+                  const future = amount*Math.pow(1+rate/100, yrs);
+                  const today = amount/Math.pow(1+rate/100, yrs);
+                  setRes('infResult','<b>Future cost:</b> '+inr0(future)+'<br><span class="calc-muted">Something costing '+inr0(amount)+' today may cost '+inr0(future)+' in '+yrs+' years.</span><br><b>Buying power:</b> '+inr0(today)+'<br><span class="calc-muted">'+inr0(amount)+' in '+yrs+' years may feel like '+inr0(today)+' today.</span>');
+                });
+                byId('clearInfBtn').addEventListener('click', ()=>clr(['infAmount','infRate','infYears'],'infResult','Enter values and calculate.'));
+
+                let avgEntries = [];
+                function renderAvg(){
+                  if(!avgEntries.length){ byId('avgEntries').textContent=''; setRes('avgResult','Add your buy entries to see the average price.'); return; }
+                  const qty = avgEntries.reduce((a,e)=>a+e.qty,0);
+                  const cost = avgEntries.reduce((a,e)=>a+e.qty*e.price,0);
+                  const avg = qty?cost/qty:0;
+                  byId('avgEntries').innerHTML = avgEntries.map((e,i)=>('Entry '+(i+1)+': '+e.qty+' @ '+inr(e.price))).join('<br>');
+                  setRes('avgResult','<b>Average price:</b> '+inr(avg)+'<br><b>Total shares:</b> '+qty.toLocaleString('en-IN')+'<br><b>Total invested:</b> '+inr0(cost));
+                }
+                byId('addAvgBtn').addEventListener('click', () => {
+                  const price=num('avgPrice'), qty=num('avgQty');
+                  if(!(price>0)||!(qty>0)){ setRes('avgResult','Enter a valid buy price and quantity.'); return; }
+                  avgEntries.push({price,qty}); byId('avgPrice').value=''; byId('avgQty').value=''; renderAvg();
+                });
+                byId('clearAvgBtn').addEventListener('click', ()=>{ avgEntries=[]; byId('avgPrice').value=''; byId('avgQty').value=''; renderAvg(); });
+
+                byId('calcPlBtn').addEventListener('click', () => {
+                  const buy=num('plBuy'), sell=num('plSell'), qty=num('plQty'), charges=Math.max(0, num('plCharges')||0);
+                  if(!(buy>0)||!(sell>0)||!(qty>0)){ setRes('plResult','Enter valid buy price, sell price and quantity.'); return; }
+                  const invested=buy*qty; const revenue=sell*qty; const net=revenue-invested-charges; const pct=(net/invested)*100;
+                  const be = (invested+charges)/qty;
+                  const label = net>=0 ? '<b style="color:#1b5e20;">Profit:</b> ' : '<b style="color:#b3261e;">Loss:</b> ';
+                  setRes('plResult', label+inr0(Math.abs(net))+' ('+pct.toFixed(2)+'%)<br><b>Invested:</b> '+inr0(invested)+'<br><b>Sell value:</b> '+inr0(revenue)+'<br><b>Charges:</b> '+inr0(charges)+'<br><b>Break-even price:</b> '+inr(be));
+                });
+                byId('clearPlBtn').addEventListener('click', ()=>clr(['plBuy','plSell','plQty','plCharges'],'plResult','Enter values and calculate.'));
+
+                // Flip Coin
+                byId('coinToggle').addEventListener('click', function() {
+                  toggleCollapse(byId('coinBox'), byId('coinToggle'));
+                });
+                byId('coinFlipBtn').addEventListener('click', function() {
+                  const r = byId('coinResult');
+                  const v = byId('coinVisual');
+                  r.textContent = 'Flipping...';
+                  v.classList.remove('show-tails');
+                  v.classList.add('flipping');
+                  setTimeout(() => {
+                    const heads = Math.random() < 0.5;
+                    v.classList.remove('flipping');
+                    v.classList.toggle('show-tails', !heads);
+                    r.textContent = heads ? '🪙 Heads' : '🪙 Tails';
+                    byId('coinMeta').textContent = heads ? 'Result: Heads' : 'Result: Tails';
+                  }, 900);
+                });
+                byId('coinResetBtn').addEventListener('click', function() {
+                  const v = byId('coinVisual');
+                  v.classList.remove('flipping','show-tails');
+                  byId('coinResult').textContent = 'Tap Flip';
+                  byId('coinMeta').textContent = 'Heads or Tails';
+                });
+
+                // Dice Roll
+                byId('diceToggle').addEventListener('click', function() {
+                  toggleCollapse(byId('diceBox'), byId('diceToggle'));
+                });
+                let diceSpinTimer = null;
+                byId('diceRollBtn').addEventListener('click', function() {
+                  const r = byId('diceResult');
+                  const v = byId('diceVisual');
+                  if (v.classList.contains('rolling')) return;
+                  v.classList.add('rolling');
+                  let ticks = 0;
+                  clearInterval(diceSpinTimer);
+                  diceSpinTimer = setInterval(() => {
+                    r.textContent = String(Math.floor(Math.random() * 6) + 1);
+                    ticks++;
+                    if (ticks >= 10) {
+                      clearInterval(diceSpinTimer); diceSpinTimer = null;
+                      const n = Math.floor(Math.random() * 6) + 1;
+                      v.classList.remove('rolling');
+                      r.textContent = String(n);
+                      byId('diceMeta').textContent = 'Result: ' + n;
+                    }
+                  }, 70);
+                });
+                byId('diceResetBtn').addEventListener('click', function() {
+                  if (diceSpinTimer) { clearInterval(diceSpinTimer); diceSpinTimer = null; }
+                  byId('diceVisual').classList.remove('rolling');
+                  byId('diceResult').textContent = '🎲';
+                  byId('diceMeta').textContent = 'Rolls a number from 1 to 6';
+                });
+
+                // Random Number
+                byId('randomToggle').addEventListener('click', function() {
+                  toggleCollapse(byId('randomBox'), byId('randomToggle'));
+                });
+                byId('randGenBtn').addEventListener('click', function() {
+                  let min = parseInt(byId('randMin').value, 10);
+                  let max = parseInt(byId('randMax').value, 10);
+                  if (!Number.isFinite(min) || !Number.isFinite(max)) { byId('randMeta').textContent = 'Enter valid min and max numbers.'; return; }
+                  if (min > max) { const t = min; min = max; max = t; byId('randMin').value = min; byId('randMax').value = max; }
+                  const n = Math.floor(Math.random() * (max - min + 1)) + min;
+                  byId('randResult').textContent = String(n);
+                  byId('randMeta').textContent = 'Random number between ' + min + ' and ' + max;
+                });
+                byId('randResetBtn').addEventListener('click', function() {
+                  byId('randMin').value = 1;
+                  byId('randMax').value = 100;
+                  byId('randResult').textContent = '—';
+                  byId('randMeta').textContent = 'Pick a random number in your range';
+                });
+
+                // Meditate
+                let medRemaining = 300;
+                let medTotal = 300;
+                let medTimer = null;
+                let medBreathTimer = null;
+                let medPhase = 'inhale';
+                function medFmt(sec){ sec=Math.max(0,Math.floor(sec)); const m=String(Math.floor(sec/60)).padStart(2,'0'); const s=String(sec%60).padStart(2,'0'); return m+':'+s; }
+                function medRender(){ byId('meditateDisplay').textContent = medFmt(medRemaining); }
+                function medSetBreath(phase){
+                  medPhase = phase;
+                  const b = byId('breathBubble');
+                  const t = byId('breathPhase');
+                  b.classList.remove('inhale','exhale','paused');
+                  if(phase === 'inhale'){ b.classList.add('inhale'); t.textContent = 'Inhale'; byId('medMeta').textContent = 'Breathe in...'; }
+                  else if(phase === 'exhale'){ b.classList.add('exhale'); t.textContent = 'Exhale'; byId('medMeta').textContent = 'Breathe out...'; }
+                  else { b.classList.add('paused'); t.textContent = 'Paused'; }
+                }
+                function medStopBreath(){ if(medBreathTimer){ clearInterval(medBreathTimer); medBreathTimer=null; } }
+                function medStartBreath(){
+                  medStopBreath();
+                  medSetBreath('inhale');
+                  medBreathTimer = setInterval(function(){
+                    medSetBreath(medPhase === 'inhale' ? 'exhale' : 'inhale');
+                  }, 4000);
+                }
+                function medStop(){ if(medTimer){ clearInterval(medTimer); medTimer=null; } medStopBreath(); }
+                function medSetMinutes(min){
+                  medStop(); medTotal=Math.max(1, Math.round(min))*60; medRemaining=medTotal; medRender();
+                  const b = byId('breathBubble'); b.classList.remove('inhale','exhale','paused'); byId('breathPhase').textContent='Breathe';
+                  byId('medMeta').textContent = 'Ready for ' + Math.round(min) + ' minute' + (Math.round(min)===1?'':'s') + '.';
+                  byId('medStartBtn').textContent='Start';
+                }
+                byId('meditateToggle').addEventListener('click', function() {
+                  toggleCollapse(byId('meditateBox'), byId('meditateToggle'));
+                });
+                document.querySelectorAll('.med-preset').forEach(btn => btn.addEventListener('click', function(){ medSetMinutes(Number(btn.dataset.min)||5); }));
+                byId('medStartBtn').addEventListener('click', function() {
+                  if (medTimer) return;
+                  if (medRemaining <= 0) medRemaining = medTotal;
+                  byId('medStartBtn').textContent = 'Running';
+                  medStartBreath();
+                  medTimer = setInterval(function(){
+                    medRemaining -= 1;
+                    if (medRemaining <= 0) {
+                      medRemaining = 0; medRender(); medStop();
+                      const b = byId('breathBubble'); b.classList.remove('inhale','exhale','paused'); byId('breathPhase').textContent='Done';
+                      byId('medStartBtn').textContent='Start';
+                      byId('medMeta').textContent = 'Session complete. Take a calm breath.';
+                      try{ if(typeof nrToast==='function') nrToast('Meditation complete.'); }catch(e){} 
+                      return;
+                    }
+                    medRender();
+                  }, 1000);
+                });
+                byId('medPauseBtn').addEventListener('click', function() {
+                  if (!medTimer) return;
+                  medStop();
+                  byId('medStartBtn').textContent = 'Resume';
+                  medSetBreath('paused');
+                  byId('medMeta').textContent = 'Paused.';
+                });
+                byId('medResetBtn').addEventListener('click', function() {
+                  medStop();
+                  medRemaining = medTotal;
+                  medRender();
+                  const b = byId('breathBubble'); b.classList.remove('inhale','exhale','paused'); byId('breathPhase').textContent='Breathe';
+                  byId('medStartBtn').textContent = 'Start';
+                  byId('medMeta').textContent = 'Choose a time and breathe slowly.';
+                });
+
                 byId('viewHistoryToggle').addEventListener('click', function() {
                   toggleCollapse(byId('calculationHistoryList'), byId('viewHistoryToggle'));
                 });
@@ -10228,6 +11333,7 @@ render();
                 // Notification Page Listener
                 byId('requestPermissionBtn').addEventListener('click', requestNotificationPermission);
                 byId('toggleReminders').addEventListener('change', (e) => handleCustomNotifToggle('notifReminders', e));
+                byId('toggleHabits')?.addEventListener('change', (e) => handleCustomNotifToggle('notifHabits', e));
                 byId('toggleNotes').addEventListener('change', (e) => handleCustomNotifToggle('notifNotes', e));
                 byId('toggleChecklist').addEventListener('change', (e) => handleCustomNotifToggle('notifChecklist', e));
                 byId('toggleBudget').addEventListener('change', (e) => handleCustomNotifToggle('notifBudget', e));
@@ -10256,6 +11362,27 @@ render();
                 byId('viewRemindersToggle').addEventListener('click', function() {
                   toggleCollapse(byId('reminderList'), byId('viewRemindersToggle'));
                 });
+
+                byId('showAddHabitBtn').addEventListener('click', () => {
+                  clearHabitForm();
+                  toggleCollapse(byId('habitFormContainer'), byId('showAddHabitBtn'));
+                  const open = byId('habitFormContainer').classList.contains('visible');
+                  byId('showAddHabitBtn').setAttribute('aria-expanded', String(open));
+                  if (open) byId('habitName').focus();
+                });
+                byId('viewHabitsToggle').addEventListener('click', function() {
+                  toggleCollapse(byId('habitList'), byId('viewHabitsToggle'));
+                  byId('viewHabitsToggle').setAttribute('aria-expanded', String(byId('habitList').classList.contains('visible')));
+                  const wrap = byId('habitRangeWrap'); if (wrap) wrap.style.display = byId('habitList').classList.contains('visible') ? 'flex' : 'none';
+                });
+                document.querySelectorAll('.habit-range').forEach(b => b.addEventListener('click', () => { habitRange = Number(b.dataset.range) || 7; renderHabits(); }));
+                byId('cancelHabitBtn').addEventListener('click', () => {
+                  hideForm(byId('habitFormContainer')); clearHabitForm();
+                  byId('showAddHabitBtn').classList.remove('open');
+                  byId('showAddHabitBtn').setAttribute('aria-expanded', 'false');
+                });
+                byId('saveHabitBtn').addEventListener('click', saveHabit);
+                byId('habitFreq').addEventListener('change', () => { byId('habitDaysWrap').style.display = byId('habitFreq').value === 'custom' ? 'block' : 'none'; });
 
                 // Notes Listeners
                 byId('showAddNoteBtn').addEventListener('click', function() {
@@ -10352,6 +11479,7 @@ render();
                 pqRender();
                 renderReminders();
                 renderNotes();
+                renderHabits();
                 renderBudgets();
                 renderChecklists();
                 renderProgress();
@@ -10448,7 +11576,15 @@ render();
               }
               window.addEventListener('load', () => setTimeout(updateStorageUsage, 80));
               window.updateStorageUsage = updateStorageUsage;
-              function renderHomeOverview() {
+              
+        function habitDueTodayCount(){
+          const habits = Array.isArray(appData.habits)?appData.habits:[];
+          const key = habitTodayKey();
+          let due=0, done=0;
+          habits.forEach(h=>{ if(habitIsDue(h,new Date())){ due++; if(habitDoneOn(h,key)) done++; } });
+          return {due, done};
+        }
+function renderHomeOverview() {
               // --- Reminders Count ---
               let activeRem = 0;
               let inactiveRem = 0;
@@ -10484,6 +11620,9 @@ render();
               byId("inactiveChecklistsCount").textContent = inactiveChk;
               if (byId("activePrioritiesCount")) byId("activePrioritiesCount").textContent = activePri;
               if (byId("inactivePrioritiesCount")) byId("inactivePrioritiesCount").textContent = inactivePri;
+              const hc = habitDueTodayCount();
+              if (byId("activeHabitsCount")) byId("activeHabitsCount").textContent = hc.done;
+              if (byId("inactiveHabitsCount")) byId("inactiveHabitsCount").textContent = Math.max(0, hc.due - hc.done);
             }
 
             window.renderHomeOverview = renderHomeOverview;
@@ -12037,7 +13176,7 @@ render();
     // ================= BOTTOM NAV + MINI SHEET =================
     (function () {
       const $ = id => document.getElementById(id);
-      const HUB_PAGES = ['reminders', 'notes', 'budget', 'Check', 'priority', 'progress', 'piggyBank', 'calories'];
+      const HUB_PAGES = ['reminders', 'habits', 'notes', 'budget', 'Check', 'priority', 'progress', 'piggyBank', 'calories'];
       const PROFILE_PAGES = ['trash', 'notifications', 'terms', 'how', 'other', 'updateLog'];
       const TITLES = { hub: 'REMINDERS HUB', utilities: 'UTILITIES', profile: 'PROFILE', settings: 'Settings', storage: 'Storage', weightProfile: 'Weight & Profile', feedback: 'Feedback' };
       const MODE_KEY = 'nr_viewMode';
@@ -12187,12 +13326,16 @@ render();
         currency:   { t: 'Currency Converter', ic: 'bank',    c: 'g-green',  tgl: 'currencyToggle',        box: 'currencyForm' },
         price:      { t: 'Price Tracker',     ic: 'cart',      c: 'g-pink',   tgl: 'priceTrackerToggle',    box: 'priceTrackerForm' },
         trends:     { t: 'Google Trends',     ic: 'chart',     c: 'g-teal',   tgl: 'googleTrendsToggle',    box: 'googleTrendsForm' },
+        coin:       { t: 'Flip Coin',         ic: 'gold',      c: 'g-gold',   tgl: 'coinToggle',            box: 'coinBox' },
+        dice:       { t: 'Dice Roll',         ic: 'grid',      c: 'g-indigo', tgl: 'diceToggle',            box: 'diceBox' },
+        random:     { t: 'Random Number',     ic: 'calc',      c: 'g-green',  tgl: 'randomToggle',          box: 'randomBox' },
+        meditate:   { t: 'Meditate',          ic: 'moon',      c: 'g-night',  tgl: 'meditateToggle',        box: 'meditateBox' },
         history:    { t: 'History',           ic: 'history',   c: 'g-purple', tgl: 'viewHistoryToggle',     box: 'calculationHistoryList' }
       };
       let curUtil = 'calendar';
       // where each full page's back button returns to: [sheet root, view inside it]
       const BACK_TO = {
-        reminders: ['hub', 'hub'], notes: ['hub', 'hub'], budget: ['hub', 'hub'], Check: ['hub', 'hub'],
+        reminders: ['hub', 'hub'], habits: ['hub', 'hub'], notes: ['hub', 'hub'], budget: ['hub', 'hub'], Check: ['hub', 'hub'],
         priority: ['hub', 'hub'], progress: ['hub', 'hub'], piggyBank: ['hub', 'hub'], calories: ['hub', 'hub'], utilities: ['utilities', 'utilities'],
         notifications: ['profile', 'settings'], trash: ['profile', 'storage'],
         other: ['profile', 'profile'], updateLog: ['profile', 'profile'],
@@ -12224,7 +13367,7 @@ render();
       window.nrShowUtil = showUtil;
 
       // page headings get the same rich icon as their popup tile
-      [['reminders','Reminders'], ['notes','Notes'], ['budget','Budget Tracker'],
+      [['reminders','Reminders'], ['habits','Habit Tracker'], ['notes','Notes'], ['budget','Budget Tracker'],
        ['Check','Check List'], ['priority','Priority Queue'], ['progress','Progress Tracker'], ['piggyBank','Piggy Bank'], ['calories','Calories'],
        ['notifications','Notification Settings'], ['trash','Trash Bin'],
        ['other','More Apps'], ['updateLog','Update Blog'], ['how','How to Use'], ['terms','Privacy Policy!']
@@ -12578,7 +13721,7 @@ render();
     (function () {
       const $ = id => document.getElementById(id);
       const LANG_KEY = 'nr_lang', ANIM_KEY = 'nr_anim';
-      const APP_VERSION = '13.9.1';
+      const APP_VERSION = '13.9.2';
       const FEEDBACK_TO = 'mersalmgblog@gmail.com';
       const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
       const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -12817,6 +13960,48 @@ render();
     })();
   </script>
 
-</body>
+
+  <div id="nyPromo" aria-hidden="true">
+    <div class="ny-sheet" role="dialog" aria-modal="true" aria-label="Happy New Year">
+      <button type="button" class="ny-close" id="nyPromoClose" aria-label="Close">×</button>
+      <div class="ny-center">
+        <div class="ny-title">Happy New Year 🎉</div>
+        <div class="ny-sub">Click below to view the rewards</div>
+        <a class="ny-link" id="nyPromoLink" href="https://spydernetofficial.blogspot.com/2026/08/spydernet-official-referral-rewards.html" target="_blank" rel="noopener noreferrer">Click to view the rewards</a>
+        <div class="ny-note">Special reward link</div>
+        <div class="ny-divider"></div>
+        <div class="ny-brand"><span>🐒 Nothing Reminder</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function nyPromoInit(){
+      function showNyPromo(){
+        var el=document.getElementById('nyPromo');
+        if(!el) return;
+        el.classList.add('show');
+        el.setAttribute('aria-hidden','false');
+        document.body.style.overflow = 'hidden';
+      }
+      function hideNyPromo(){
+        var el=document.getElementById('nyPromo');
+        if(!el) return;
+        el.classList.remove('show');
+        el.setAttribute('aria-hidden','true');
+        document.body.style.overflow = '';
+      }
+      function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+      ready(function(){
+        var close=document.getElementById('nyPromoClose');
+        if(close) close.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); hideNyPromo(); });
+        var promo=document.getElementById('nyPromo');
+        if(promo) promo.addEventListener('click', function(e){ if(e.target === promo){ e.preventDefault(); e.stopPropagation(); } });
+        setTimeout(showNyPromo, 350);
+      });
+      window.hideNyPromo = hideNyPromo;
+    })();
+  </script></body>
 
 </html>
+
+

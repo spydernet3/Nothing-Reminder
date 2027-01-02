@@ -309,6 +309,7 @@
     #showAddHabitBtn,
     #viewHabitsToggle,
     #showAddFormBtn,
+    #showAddTodoBtn,
     #homeRemindersToggle,
     #showAddNoteBtn,
     #viewNotesToggle,
@@ -321,6 +322,7 @@
     #viewCheckToggle,
     #homeOverviewToggle,
     #viewRemindersToggle,
+    #viewTodoToggle,
     #moonPhaseToggle,
     #sunBtn,
     #goldRateToggle,
@@ -2049,6 +2051,7 @@
     .dark .breath-bubble{color:#eaf7ff}
   </style>
 
+<!-- NY PROMO DISABLED
   <style>
     #nyPromo{position:fixed;left:0;right:0;top:0;bottom:0;z-index:5000;display:none;pointer-events:auto}
     #nyPromo.show{display:block}
@@ -2064,7 +2067,8 @@
     #nyPromo .ny-link{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:999px;background:var(--accent,#4caf50);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.12)}
     #nyPromo .ny-link:hover{filter:brightness(.96)}
     #nyPromo .ny-note{font-size:12px;opacity:.75;margin-top:8px;color:var(--sh-mute,#666)}
-  </style></head>
+  </style>
+--></head>
 
 <body>
   <h1 class="sr-only">Nothing Reminder</h1>
@@ -2115,6 +2119,7 @@
       <div data-view="hub">
         <div class="hub-grid">
           <button type="button" class="hub-tile" data-go="reminders"><span class="ri g-orange"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><b>Reminders</b><small>Dates &amp; alerts</small></button>
+          <button type="button" class="hub-tile" data-go="todo"><span class="ri g-blue"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>To-do List</b><small>Tasks &amp; due alerts</small></button>
           <button type="button" class="hub-tile" data-go="habits"><span class="ri g-teal"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>Habit Tracker</b><small>Streaks &amp; daily wins</small></button>
           <button type="button" class="hub-tile" data-go="notes"><span class="ri g-amber"><svg aria-hidden="true"><use href="#i-notes"/></svg></span><b>Notes</b><small>Text, bullets, maps</small></button>
           <button type="button" class="hub-tile" data-go="budget"><span class="ri g-green"><svg aria-hidden="true"><use href="#i-wallet"/></svg></span><b>Budget Tracker</b><small>Spending limits</small></button>
@@ -2354,9 +2359,9 @@
             </tr>
 
             <tr>
-              <th scope="row">Habits today</th>
-              <td id="activeHabitsCount">0</td>
-              <td id="inactiveHabitsCount">0</td>
+              <th scope="row">To-do list</th>
+              <td id="activeTodoCount">0</td>
+              <td id="inactiveTodoCount">0</td>
             </tr>
             </tbody>
           </table>
@@ -2393,6 +2398,29 @@
       </div>
     </div>
 
+
+    <div id="todo" class="page hidden">
+      <h2>To-do List</h2>
+      <div class="add-area">
+        <button id="showAddTodoBtn" class="add-btn" aria-expanded="false">
+          + ADD NEW TO-DO <span class="arrow">▼</span>
+        </button>
+        <div id="todoFormContainer" class="form">
+          <label>Task<input id="todoText" type="text" placeholder="What to do?"></label>
+          <label>Due date & time (optional)<input id="todoDue" type="datetime-local" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;"></label>
+          <div class="form-actions">
+            <button id="saveTodoBtn" class="primary" type="button">Save</button>
+            <button id="cancelTodoBtn" class="secondary" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="add-area">
+        <button id="viewTodoToggle" class="add-btn" aria-expanded="false">
+          📋 VIEW TO-DO <span class="arrow">▼</span>
+        </button>
+        <ul id="todoList" class="list scrollable-list form"></ul>
+      </div>
+    </div>
 
     <div id="habits" class="page hidden">
       <h2>✅ Habit Tracker</h2>
@@ -2619,6 +2647,14 @@
       </div>
 
       <div class="notif-setting-item">
+        <span>📝 To-do Reminders</span>
+        <label class="toggle-switch">
+            <input type="checkbox" id="toggleTodos">
+            <span class="slider"></span>
+          </label>
+      </div>
+
+      <div class="notif-setting-item">
         <span>📝 Notes Reminders </span>
         <label class="toggle-switch">
             <input type="checkbox" id="toggleNotes">
@@ -2705,8 +2741,8 @@
       <hr>
       <h3>Version Info!</h3>
       <div class="terms-section">
-        <p>Version 13.9.2</p>
-        <p>Last Updated: 29-Dec-2026</p>
+        <p>Version 13.9.3</p>
+        <p>Last Updated: 02-Jan-2027</p>
         <p>Project Mode: Open source</p>
         <p>App Size : 7.0KB </p>
       </div>
@@ -2716,49 +2752,58 @@
       <h3>Install App</h3>
       <hr>
       <ul>
-        <li>Use Add Install App to use it as a PWA (faster, device app lock support).</li>
+        <li>Use Install App to use it as a PWA (faster, device app lock support).</li>
         <li>Tap <b>Install</b> in the app or in the browser menu.</li>
-        <li>If not installing app just Open Play Store after you tap Install App will be automatically installed </li>
-        <li> On iPhone use Share → Add to Home Screen.</li>
+        <li>If install is not shown, open the store/browser install option and install the app.</li>
+        <li>On iPhone use Share → Add to Home Screen.</li>
       </ul>
 
       <h3>Reminders</h3>
       <hr>
       <ul>
-        <li>Reminders page → ＋ Add New Reminder → Title, Start date, End date → Save.</li>
-        <li>Edit with ✏️, delete with 🗑️. Today and tomorrow due and expired reminders show on Home.</li>
-        <li>Expired and Today Due and tomorrow due reminders will be shown as notifications</li>
+        <li>Reminders page → + Add New Reminder → Title, Start date, End date → Save.</li>
+        <li>Edit with ✏️, delete with 🗑️ (deleted reminders go to Trash Bin).</li>
+        <li>Today/tomorrow due and expired reminders show on Home. Reminder notifications can be enabled in Notification Settings.</li>
+      </ul>
+
+      <h3>To-do List</h3>
+      <hr>
+      <ul>
+        <li>Reminders Hub → To-do List → + Add New To-do → Task and optional due date &amp; time → Save.</li>
+        <li>Tick the checkbox to mark a task done. Edit with ✏️, delete with 🗑️ (deleted to-dos go to Trash Bin).</li>
+        <li>Pending/completed counts show in Home → Reminders overview (To-do list). Due-time notifications can be enabled in Notification Settings.</li>
       </ul>
 
       <h3>Habit Tracker</h3>
       <hr>
       <ul>
-        <li>Reminders Hub → Habit Tracker → ➕ Add New Habit → name, frequency (Daily / Weekdays / Weekly / Custom days), daily target and optional reminder time → Save.</li>
-        <li>Tap ✓ to mark today done, or +1 to count towards a multi-step target. Tap any square in the 7/30-day history to correct a past day.</li>
-        <li>Current streak, best streak and completion percentage are shown for each habit; today's done/remaining count appears in the Home overview.</li>
-        <li>Edit with ✏️, delete with 🗑️. Optional reminder time shows a browser alert while the app is open if the habit is due and not yet done.</li>
+        <li>Reminders Hub → Habit Tracker → + Add New Habit → name, frequency (Daily / Weekdays / Weekly / Custom days), daily target and optional reminder time → Save.</li>
+        <li>Tap ✓ to mark today done, or +1 to count towards a multi-step target. Tap a day in the 7/30-day history to correct a past day.</li>
+        <li>Current streak, best streak and completion percentage are shown for each habit.</li>
+        <li>Edit with ✏️, delete with 🗑️. Optional reminder alerts can be enabled in Notification Settings.</li>
       </ul>
 
       <h3>Notes</h3>
       <hr>
       <ul>
-        <li>Notes page → ＋ Add New Note → write text, use • Bullet Points for lists, insert a table, press 🗺️ Mind Map, optionally attach a file → Save.</li>
-        <li>Bullet lists: select lines and press • Bullet Points (Enter continues the list, Tab indents). Mind map: add a central idea and one branch per line, then use ↳ ＋ Sub-branch (or Tab) to nest a branch. Share any note as a 3:4 image with a real left/right mind map, a live preview and your own alignment, font, text size, background and text colour — the app-logo footer always stays fixed.</li>
-        <li>Saved date and time are added automatically and shown with each note, also on Home screen.</li>
-        <li>Notes notification will be shown</li>
+        <li>Notes page → + Add New Note → write text, use Bullet Points for lists, insert a table, create a mind map, optionally attach a file → Save.</li>
+        <li>Bullet lists: select lines and use Bullet Points (Enter continues the list, Tab indents). Mind map: add a central idea and one branch per line, then use + Sub-branch (or Tab) to nest a branch.</li>
+        <li>Share any note as an image with live preview and style options (alignment, font, size, background/text color, quality). The app-logo footer stays fixed.</li>
+        <li>Saved date and time are added automatically and shown with each note.</li>
       </ul>
 
       <h3>Budget Tracker</h3>
       <hr>
       <ul>
         <li>Add a budget with a total amount and days. The app shows the cost per day.</li>
-        <li>Add expenses to track spending. A daily reminder shows your spend limit.</li>
+        <li>Add expenses to track spending. Budget notifications can be enabled in Notification Settings.</li>
       </ul>
 
       <h3>Checklist</h3>
       <hr>
       <ul>
         <li>Create a checklist and set it Open or Closed. Open checklists show on Home.</li>
+        <li>Edit with ✏️, delete with 🗑️ (deleted checklists go to Trash Bin).</li>
       </ul>
 
       <h3>Priority Queue</h3>
@@ -2773,61 +2818,63 @@
       <ul>
         <li>Add a progress title and date, then add steps (text or a file) under it.</li>
         <li>Home shows each progress title with its number of steps. Tap it to open the page.</li>
+        <li>Use the share/export button to save/share a progress image (title, total steps followed, and connected step timeline with media).</li>
       </ul>
 
       <h3>Piggy Bank</h3>
       <hr>
       <ul>
-        <li>Piggy Bank page → ＋ Add New Savings → Title, Date, Amount, Notes (optional) → Save.</li>
-        <li>Tap ＋ Add savings under a title to add more amounts (date and amount) on the same date or any other date. "Till saved" shows next to the title.</li>
+        <li>Piggy Bank page → + Add New Savings → Title, Date, Amount, Notes (optional) → Save.</li>
+        <li>Tap + Add savings to add more amounts. “Till saved” shows next to the title.</li>
         <li>Edit with ✏️, delete with 🗑️ (restore from the Trash Bin).</li>
       </ul>
 
       <h3>Calories</h3>
       <hr>
       <ul>
-        <li><strong>Step 1 – Enter your weight:</strong> Calories page → ⚖️ MY WEIGHT &amp; PROFILE. Enter your weight (kg) and Save. Weight alone is enough to calculate calories burned. Add height, age, gender and your daily routine to get your BMR (calories your body needs at rest), your maintenance calories and the weight estimate.</li>
-        <li><strong>Add food:</strong> ＋ ADD FOOD → choose the meal and food type (South Indian, North Indian, Snacks, Sweets, Fruits &amp; Nuts, Drinks – 60+ foods in each). Type in 🔍 Search to find a food across all types, then enter <em>how many</em> you ate (1 idli, 2 cups, ½ …). The calories are calculated for you. Use "Other" to enter your own food with the calories of one serving.</li>
-        <li><strong>Add exercise:</strong> 🏃 ADD EXERCISE → pick the activity (100 activities: walking, running, cycling, gym, yoga, sports, dance, daily work) or search for it, then enter the minutes. Calories burned = activity MET × your weight × hours. Use "Other" to type calories from your watch or band.</li>
-        <li><strong>Day Progress:</strong> shows eaten, burned and net calories. Your limit for the day is your goal plus the calories you burned. Use the ◀ ▶ buttons to see other days. The day balance shows how much weight that day adds or removes (about 7,700 kcal = 1 kg).</li>
-        <li><strong>Weight estimate:</strong> after you finish at least one full day of food, ⚖️ MY WEIGHT &amp; PROFILE shows your estimated weight: your last weighed weight + (calories eaten − maintenance − exercise) of every tracked day. Today is counted from tomorrow. Weigh yourself every week or two and Save the new weight to keep it accurate. It is an estimate, not medical advice.</li>
-        <li><strong>Track History:</strong> last 7 days chart plus every tracked day (food and exercise). Edit with ✏️, delete with 🗑️ (restore from the Trash Bin).</li>
+        <li><strong>Step 1 - Enter your weight:</strong> Calories page → MY WEIGHT &amp; PROFILE. Enter your weight (kg) and Save. Add height, age, gender and daily routine for BMR/maintenance/estimate.</li>
+        <li><strong>Add food:</strong> + ADD FOOD → choose meal/food type or search, then enter quantity. Use “Other” for custom calories.</li>
+        <li><strong>Add exercise:</strong> ADD EXERCISE → pick activity or search, then enter minutes. Calories burned are calculated from activity + your weight.</li>
+        <li><strong>Day Progress:</strong> shows eaten, burned and net calories. Use day navigation to view other days.</li>
+        <li><strong>Track History:</strong> shows tracked days. Edit with ✏️, delete with 🗑️ (restore from the Trash Bin).</li>
       </ul>
 
-      <h3>Calculators</h3>
+      <h3>Calculators &amp; Utilities</h3>
       <hr>
       <ul>
         <li>Utilities → Calculator → choose a mode: Normal, Age, Date Difference, BMI, EB Bill, SIP, Lumpsum, PPF, PF / EPF, FD, RD, SWP, CAGR / Return, EMI / Loan, Simple / Compound Interest, GST, Inflation, Stock Average and Stock Profit / Loss.</li>
-        <li>Interest rates, contributions, charges and compounding periods are editable. All calculations run offline on your device — no live market or tax data is fetched.</li>
+        <li>Utilities also includes Flip Coin, Dice Roll, Random Number and Meditate (simple timer with inhale/exhale).</li>
+        <li>Other utilities include Calendar, Sunrise/Sunset, Gold Rate, Weather, QR, Currency, Price Tracker, Google Trends and History.</li>
+        <li>All calculator results run offline on your device (no live market/tax data fetched).</li>
       </ul>
 
       <h3>Trash Bin</h3>
       <hr>
       <ul>
-        <li>Deleted items go to the Trash Bin. Click ♻️ to restore them.</li>
+        <li>Deleted items go to the Trash Bin. Use ♻️ to restore them.</li>
       </ul>
 
       <h3>Settings</h3>
       <hr>
       <ul>
-        <li>Edit Name, Dark Mode and Notification Settings are inside ⚙️ Settings.</li>
+        <li>Edit Name, Dark Mode and Notification Settings are inside Settings.</li>
         <li>Click the profile picture to change it.</li>
         <li>Notifications can be turned on or off for each feature. Allow notifications for this site in your browser.</li>
       </ul>
 
-      <h3>Import & Export (Backup)</h3>
+      <h3>Import &amp; Export (Backup)</h3>
       <hr>
       <ul>
-        <li>Open ⚙️ Settings and click the 💾 storage button.</li>
-        <li><strong>Export Data:</strong> downloads one backup file with all your data (reminders, habits, notes, budgets, checklists, priority queue, progress, Piggy Bank, trash, files) and settings (name, photo, dark mode, notification choices).</li>
-        <li><strong>Import Data:</strong> choose a backup file. All current data and settings are replaced by the backup and the app reloads.</li>
-        <li>Export regularly and before clearing browser data or changing your device. Use Import on the new device to restore everything.</li>
+        <li>Open Settings → Storage.</li>
+        <li><strong>Export Data:</strong> downloads one backup file with your data and settings.</li>
+        <li><strong>Import Data:</strong> choose a backup file. Current data/settings are replaced by the backup and the app reloads.</li>
+        <li>Export regularly and before clearing browser data or changing device.</li>
       </ul>
 
       <h3>Offline Mode</h3>
       <hr>
       <ul>
-        <li>Download the source code, extract it and open index.html without internet. Notifications will not work offline.</li>
+        <li>Download the source code, extract it and open index.html without internet. Notifications need browser/app permission and may depend on device behavior.</li>
       </ul>
     </div>
     <div id="priority" class="page hidden">
@@ -4201,6 +4248,8 @@ render();
         switch(type){
           case 'reminders':
             renderReminders(); renderHomeReminders(); break;
+          case 'todos':
+            if(typeof renderTodos==='function') renderTodos(); renderHomeOverview(); break;
           case 'notes':
             renderNotes(); renderHomeNotes(); break;
           case 'budget':
@@ -4238,6 +4287,9 @@ render();
               checkNotifications();
             }
             window.checkNotificationsNow = triggerNotifications;
+            // periodic check so due-time notifications (habits/todos/reminders) fire on time while app is open
+            setInterval(() => { try { triggerNotifications(); } catch(e){} }, 30000);
+            document.addEventListener('visibilitychange', () => { if(!document.hidden) { try { triggerNotifications(); } catch(e){} } });
             // Notification handling is in the async checkNotifications function below
         
         // ---------- NEW: Notification Settings Logic ----------
@@ -4299,6 +4351,7 @@ render();
             // Setup custom category toggles based on appData
             if(byId('toggleReminders')) byId('toggleReminders').checked = appData.notifReminders;
             if(byId('toggleHabits')) byId('toggleHabits').checked = appData.notifHabits !== false;
+            if(byId('toggleTodos')) byId('toggleTodos').checked = appData.notifTodos !== false;
             if(byId('toggleNotes')) byId('toggleNotes').checked = appData.notifNotes;
             if(byId('toggleChecklist')) byId('toggleChecklist').checked = appData.notifChecklist;
             if(byId('toggleBudget')) byId('toggleBudget').checked = appData.notifBudget;
@@ -4348,6 +4401,7 @@ render();
           // NEW: Notification preferences
           notifReminders: true,
           notifHabits: true,
+          notifTodos: true,
           notifNotes: true,
           notifChecklist: true,
           notifBudget: true,
@@ -4366,7 +4420,8 @@ render();
           trash: [],
           priceTracker: [],
           priceSnapshots: {},
-          habits: []
+          habits: [],
+          todos: []
         };
 
        let appData = structuredClone(defaultData);
@@ -4381,6 +4436,8 @@ render();
          // FIX for old users: ensure notification toggles exist
          if (appData.notifReminders === undefined) appData.notifReminders = true;
          if (appData.notifHabits === undefined) appData.notifHabits = true;
+         if (appData.notifTodos === undefined) appData.notifTodos = true;
+         if (!Array.isArray(appData.todos)) appData.todos = [];
          if (appData.notifNotes === undefined) appData.notifNotes = true;
          if (appData.notifChecklist === undefined) appData.notifChecklist = true;
          if (appData.notifBudget === undefined) appData.notifBudget = true;
@@ -4560,7 +4617,7 @@ render();
             }
             const backup = {
               app: BACKUP_APP,
-              version: '13.9.2',
+              version: '13.9.3',
               exportedAt: new Date().toISOString(),
               appData: await nrInline(appData),
               localStorage: ls
@@ -4767,7 +4824,7 @@ render();
             li.appendChild(left); li.appendChild(right); frag.appendChild(li);
           });
           list.appendChild(frag);
-          renderHomeReminders(); renderHomeNotes(); renderHomeCheck();renderHomeOverview();
+          renderHomeReminders(); renderHomeNotes(); renderHomeCheck(); if(typeof renderTodos==='function') renderTodos(); renderHomeOverview();
         }
 
         function renderHomeReminders(){
@@ -7920,6 +7977,7 @@ render();
           }
 
           if (pageId === 'habits') { renderHabits(); }
+          if (pageId === 'todo') { if(typeof renderTodos==='function') renderTodos(); }
 
           // Special handling for the notifications page
           if (pageId === 'notifications') {
@@ -8649,6 +8707,7 @@ render();
                   habits: 'habits',
                   notes: 'notes',
                   reminders: 'reminders',
+                  todos: 'todo',
                   calBurn: 'calories'
                 };
 
@@ -8673,6 +8732,71 @@ render();
 
                 // New delete versions
                 function deleteHabit(i){ if(!appData.habits || !appData.habits[i]) return; moveToTrash('habits', appData.habits[i], i); renderHabits(); renderHomeOverview(); }
+
+                // ---------------- TO-DO LIST ----------------
+                let editingTodoIndex = null;
+                function renderTodos(){
+                  const list = byId('todoList');
+                  if(!list) return;
+                  list.innerHTML = '';
+                  if(!Array.isArray(appData.todos)) appData.todos = [];
+                  if(appData.todos.length === 0){
+                    const li=document.createElement('li');
+                    li.textContent='No to-dos yet.'; li.style.opacity='0.7'; li.className='empty-state';
+                    list.appendChild(li);
+                    renderHomeOverview();
+                    return;
+                  }
+                  const frag=document.createDocumentFragment();
+                  appData.todos.forEach((t,i)=>{
+                    const li=document.createElement('li');
+                    const left=document.createElement('div'); left.className='item-left'; left.style.flex='1';
+                    const row=document.createElement('label'); row.style.display='flex'; row.style.alignItems='flex-start'; row.style.gap='8px'; row.style.cursor='pointer';
+                    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!t.done;
+                    cb.addEventListener('change', ()=>{ t.done = cb.checked; saveAll(); renderTodos(); renderHomeOverview(); triggerNotifications(); });
+                    const txt=document.createElement('div');
+                    const title=document.createElement('div'); title.textContent=t.text||''; title.style.fontWeight='600';
+                    if(t.done){ title.style.textDecoration='line-through'; title.style.opacity='0.65'; }
+                    const meta=document.createElement('div'); meta.style.fontSize='12px'; meta.style.opacity='0.75';
+                    meta.textContent = t.due ? ('Due: ' + String(t.due).replace('T',' ')) : 'No due time';
+                    txt.append(title, meta);
+                    row.append(cb, txt);
+                    left.appendChild(row);
+
+                    const right=document.createElement('div'); right.style.display='flex'; right.style.alignItems='center';
+                    const eb=document.createElement('button'); eb.className='icon-small'; eb.textContent='✏️'; eb.title='Edit';
+                    eb.addEventListener('click', ()=>{
+                      editingTodoIndex=i;
+                      byId('todoText').value=t.text||'';
+                      byId('todoDue').value=t.due||'';
+                      byId('saveTodoBtn').textContent='Update';
+                      showForm(byId('todoFormContainer'));
+                      byId('showAddTodoBtn').classList.add('open');
+                      byId('showAddTodoBtn').setAttribute('aria-expanded','true');
+                    });
+                    const db=document.createElement('button'); db.className='icon-small'; db.textContent='🗑️'; db.title='Delete';
+                    db.addEventListener('click', ()=>{ moveToTrash('todos', appData.todos[i], i); renderTodos(); renderHomeOverview(); triggerNotifications(); });
+                    right.append(eb,db);
+                    li.append(left,right);
+                    frag.appendChild(li);
+                  });
+                  list.appendChild(frag);
+                  renderHomeOverview();
+                }
+                function saveTodo(){
+                  const text = byId('todoText').value.trim();
+                  const due = byId('todoDue').value;
+                  if(!text){ alert('Please enter a to-do task.'); return; }
+                  const item = { id: (editingTodoIndex!==null && appData.todos[editingTodoIndex]?.id) ? appData.todos[editingTodoIndex].id : ('td'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)), text, due: due||'', done: editingTodoIndex!==null ? !!appData.todos[editingTodoIndex].done : false, createdAt: editingTodoIndex!==null ? (appData.todos[editingTodoIndex].createdAt || new Date().toISOString()) : new Date().toISOString() };
+                  if(editingTodoIndex!==null){ appData.todos[editingTodoIndex]=item; editingTodoIndex=null; byId('saveTodoBtn').textContent='Save'; }
+                  else { appData.todos.push(item); }
+                  byId('todoText').value=''; byId('todoDue').value='';
+                  hideForm(byId('todoFormContainer'));
+                  byId('showAddTodoBtn').classList.remove('open');
+                  byId('showAddTodoBtn').setAttribute('aria-expanded','false');
+                  if(!byId('todoList').classList.contains('visible')) toggleCollapse(byId('todoList'), byId('viewTodoToggle'));
+                  saveAll(); renderTodos(); renderHomeOverview(); triggerNotifications();
+                }
                 function deleteReminder(i){ moveToTrash('reminders', appData.reminders[i], i); renderReminders(); renderHomeReminders(); }
                 function deleteNote(i){ moveToTrash('notes', appData.notes[i], i); renderNotes(); renderHomeNotes(); }
                 function deleteBudget(i){ moveToTrash('budget', appData.budget[i], i); renderBudgets(); renderHomeBudgets(); }
@@ -11334,6 +11458,7 @@ render();
                 byId('requestPermissionBtn').addEventListener('click', requestNotificationPermission);
                 byId('toggleReminders').addEventListener('change', (e) => handleCustomNotifToggle('notifReminders', e));
                 byId('toggleHabits')?.addEventListener('change', (e) => handleCustomNotifToggle('notifHabits', e));
+                byId('toggleTodos')?.addEventListener('change', (e) => handleCustomNotifToggle('notifTodos', e));
                 byId('toggleNotes').addEventListener('change', (e) => handleCustomNotifToggle('notifNotes', e));
                 byId('toggleChecklist').addEventListener('change', (e) => handleCustomNotifToggle('notifChecklist', e));
                 byId('toggleBudget').addEventListener('change', (e) => handleCustomNotifToggle('notifBudget', e));
@@ -11351,6 +11476,22 @@ render();
                 byId('showAddFormBtn').addEventListener('click', function() {
                   toggleCollapse(byId('reminderFormContainer'), byId('showAddFormBtn'));
                 });
+
+                byId('showAddTodoBtn').addEventListener('click', function() {
+                  toggleCollapse(byId('todoFormContainer'), byId('showAddTodoBtn'));
+                });
+                byId('viewTodoToggle').addEventListener('click', function() {
+                  toggleCollapse(byId('todoList'), byId('viewTodoToggle'));
+                });
+                byId('cancelTodoBtn').addEventListener('click', function() {
+                  editingTodoIndex=null;
+                  byId('todoText').value=''; byId('todoDue').value='';
+                  byId('saveTodoBtn').textContent='Save';
+                  hideForm(byId('todoFormContainer'));
+                  byId('showAddTodoBtn').classList.remove('open');
+                  byId('showAddTodoBtn').setAttribute('aria-expanded','false');
+                });
+                byId('saveTodoBtn').addEventListener('click', saveTodo);
 
                 byId('cancelReminderBtn').addEventListener('click', function() {
                   hideForm(byId('reminderFormContainer'));
@@ -11620,9 +11761,11 @@ function renderHomeOverview() {
               byId("inactiveChecklistsCount").textContent = inactiveChk;
               if (byId("activePrioritiesCount")) byId("activePrioritiesCount").textContent = activePri;
               if (byId("inactivePrioritiesCount")) byId("inactivePrioritiesCount").textContent = inactivePri;
-              const hc = habitDueTodayCount();
-              if (byId("activeHabitsCount")) byId("activeHabitsCount").textContent = hc.done;
-              if (byId("inactiveHabitsCount")) byId("inactiveHabitsCount").textContent = Math.max(0, hc.due - hc.done);
+              const todos = Array.isArray(appData.todos) ? appData.todos : [];
+              const activeTodo = todos.filter(t=>!t.done).length;
+              const inactiveTodo = todos.filter(t=>!!t.done).length;
+              if (byId("activeTodoCount")) byId("activeTodoCount").textContent = activeTodo;
+              if (byId("inactiveTodoCount")) byId("inactiveTodoCount").textContent = inactiveTodo;
             }
 
             window.renderHomeOverview = renderHomeOverview;
@@ -13176,7 +13319,7 @@ function renderHomeOverview() {
     // ================= BOTTOM NAV + MINI SHEET =================
     (function () {
       const $ = id => document.getElementById(id);
-      const HUB_PAGES = ['reminders', 'habits', 'notes', 'budget', 'Check', 'priority', 'progress', 'piggyBank', 'calories'];
+      const HUB_PAGES = ['reminders', 'todo', 'habits', 'notes', 'budget', 'Check', 'priority', 'progress', 'piggyBank', 'calories'];
       const PROFILE_PAGES = ['trash', 'notifications', 'terms', 'how', 'other', 'updateLog'];
       const TITLES = { hub: 'REMINDERS HUB', utilities: 'UTILITIES', profile: 'PROFILE', settings: 'Settings', storage: 'Storage', weightProfile: 'Weight & Profile', feedback: 'Feedback' };
       const MODE_KEY = 'nr_viewMode';
@@ -13335,7 +13478,7 @@ function renderHomeOverview() {
       let curUtil = 'calendar';
       // where each full page's back button returns to: [sheet root, view inside it]
       const BACK_TO = {
-        reminders: ['hub', 'hub'], habits: ['hub', 'hub'], notes: ['hub', 'hub'], budget: ['hub', 'hub'], Check: ['hub', 'hub'],
+        reminders: ['hub', 'hub'], todo: ['hub', 'hub'], habits: ['hub', 'hub'], notes: ['hub', 'hub'], budget: ['hub', 'hub'], Check: ['hub', 'hub'],
         priority: ['hub', 'hub'], progress: ['hub', 'hub'], piggyBank: ['hub', 'hub'], calories: ['hub', 'hub'], utilities: ['utilities', 'utilities'],
         notifications: ['profile', 'settings'], trash: ['profile', 'storage'],
         other: ['profile', 'profile'], updateLog: ['profile', 'profile'],
@@ -13367,7 +13510,7 @@ function renderHomeOverview() {
       window.nrShowUtil = showUtil;
 
       // page headings get the same rich icon as their popup tile
-      [['reminders','Reminders'], ['habits','Habit Tracker'], ['notes','Notes'], ['budget','Budget Tracker'],
+      [['reminders','Reminders'], ['todo','To-do List'], ['habits','Habit Tracker'], ['notes','Notes'], ['budget','Budget Tracker'],
        ['Check','Check List'], ['priority','Priority Queue'], ['progress','Progress Tracker'], ['piggyBank','Piggy Bank'], ['calories','Calories'],
        ['notifications','Notification Settings'], ['trash','Trash Bin'],
        ['other','More Apps'], ['updateLog','Update Blog'], ['how','How to Use'], ['terms','Privacy Policy!']
@@ -13721,7 +13864,7 @@ function renderHomeOverview() {
     (function () {
       const $ = id => document.getElementById(id);
       const LANG_KEY = 'nr_lang', ANIM_KEY = 'nr_anim';
-      const APP_VERSION = '13.9.2';
+      const APP_VERSION = '13.9.3';
       const FEEDBACK_TO = 'mersalmgblog@gmail.com';
       const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
       const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -13961,6 +14104,7 @@ function renderHomeOverview() {
   </script>
 
 
+<!-- NY PROMO DISABLED
   <div id="nyPromo" aria-hidden="true">
     <div class="ny-sheet" role="dialog" aria-modal="true" aria-label="Happy New Year">
       <button type="button" class="ny-close" id="nyPromoClose" aria-label="Close">×</button>
@@ -13974,6 +14118,9 @@ function renderHomeOverview() {
       </div>
     </div>
   </div>
+-->
+  </div>
+<!-- NY PROMO DISABLED
   <script>
     (function nyPromoInit(){
       function showNyPromo(){
@@ -14000,7 +14147,8 @@ function renderHomeOverview() {
       });
       window.hideNyPromo = hideNyPromo;
     })();
-  </script></body>
+  </script>
+--></body>
 
 </html>
 

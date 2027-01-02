@@ -2,7 +2,7 @@
 const DB_NAME    = 'NothingReminderDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'appData';
-const CACHE_NAME = 'app-cache-v7';
+const CACHE_NAME = 'app-cache-v9';
 
 // Everything needed to boot the app with no network. Cached one-by-one so a
 // single missing file cannot abort the install.
@@ -533,6 +533,44 @@ async function doRun(mode, filter) {
     } catch (e) {}
   });
 
+
+  // -- To-do: notify at each todo's own due time (once), never for done items --
+  await section('Todos', async () => {
+    if (mode !== 'push' && !wants(ctx, 'todos')) return;
+    const keep = new Set();
+    if (data.notifTodos !== false && Array.isArray(data.todos)) {
+      const nowMin = istNowMinutes();
+      for (const t of data.todos) {
+        if (!t || t.done) continue;
+        const due = String(t.due || '').trim();
+        if (!due) continue;
+        let dueKey = '';
+        let dueMin = 0;
+        if (/^d{4}-d{2}-d{2}Td{2}:d{2}/.test(due)) {
+          dueKey = due.slice(0,10);
+          const parts = due.slice(11,16).split(':').map(Number);
+          dueMin = (parts[0]||0)*60 + (parts[1]||0);
+        } else if (/^d{4}-d{2}-d{2}$/.test(due)) {
+          dueKey = due;
+          dueMin = 9 * 60;
+        } else { continue; }
+        const id = String(t.id || t.text || due);
+        const tag = 'todo-' + id + '-' + dueKey;
+        if (ctx.dayKey < dueKey) continue;
+        if (ctx.dayKey === dueKey && nowMin < dueMin) continue;
+        const notified = await stateGet('todo-notified/' + id);
+        if (notified === dueKey) { keep.add(tag); continue; }
+        await stateSet('todo-notified/' + id, dueKey);
+        keep.add(tag);
+        const when = /^d{4}-d{2}-d{2}T/.test(due) ? ('Due ' + due.slice(0,10) + ' ' + due.slice(11,16)) : ('Due ' + dueKey);
+        await notify(ctx, tag, 'To-do reminder: ' + (t.text || 'Task'), when, 'todo', true);
+      }
+    }
+    try {
+      const all = await self.registration.getNotifications();
+      all.forEach(n => { if (n.tag && n.tag.indexOf('todo-') === 0 && !keep.has(n.tag)) n.close(); });
+    } catch (e) {}
+  });
   await verifyShown(ctx);
   Object.keys(ctx.posted).forEach(t => { if (!ctx.expected.has(t)) delete ctx.posted[t]; });
   await stateSet('posted-at', ctx.posted);

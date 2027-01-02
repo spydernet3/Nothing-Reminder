@@ -169,7 +169,7 @@
 - Hosting uses the custom domain declared in `CNAME`; availability follows the domain's DNS and hosting provider.
 - The Firebase config in the client is public by design — enable Firebase App Check and restrict the push endpoint if you deploy your own copy.
 
-**Version:** 13.9.2 · **Updated:** 29-Dec-2026 · **Mode:** Open source · **App Size:** 7kb
+**Version:** 13.9.3 · **Updated:** 02-Jan-2027 · **Mode:** Open source · **App Size:** 7kb
 
 ---
 
